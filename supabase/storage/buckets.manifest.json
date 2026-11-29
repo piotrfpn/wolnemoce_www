@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "managed_via": "Supabase Storage API (supabase.storage.updateBucket) or Supabase Dashboard — NEVER direct SQL UPDATE on storage.buckets",
+  "verified_parity": {
+    "staging_ref": "dakzrlicpmcinkvlmrgp",
+    "production_ref": "bbbtbnkfprwetvkypzlw",
+    "verified_at_utc": "2026-11-29T15:12:07Z",
+    "sprint": "Sprint 2C (F4)"
+  },
+  "replay_note": "Migration 20261128114406_bucket_configuration.sql bootstraps the 7 buckets on an empty database with pre-F4 NULL limits on company-presentations and inquiry-attachments. After replaying the 5 canonical SQL migrations on a fresh environment, apply this manifest via official Storage API updateBucket() or Dashboard to reach full post-F4 parity.",
+  "buckets": [
+    {
+      "id": "blog-images",
+      "public": true,
+      "file_size_limit": 5242880,
+      "allowed_mime_types": [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+      ]
+    },
+    {
+      "id": "company-certificates-private",
+      "public": false,
+      "file_size_limit": 5242880,
+      "allowed_mime_types": [
+        "application/pdf",
+        "image/jpeg",
+        "image/png"
+      ]
+    },
+    {
+      "id": "company-certificates-public",
+      "public": true,
+      "file_size_limit": 5242880,
+      "allowed_mime_types": [
+        "application/pdf",
+        "image/jpeg",
+        "image/png"
+      ]
+    },
+    {
+      "id": "company-presentations",
+      "public": false,
+      "file_size_limit": 10485760,
+      "allowed_mime_types": [
+        "application/pdf"
+      ],
+      "f4_hardened": true
+    },
+    {
+      "id": "company-project-images",
+      "public": true,
+      "file_size_limit": 5242880,
+      "allowed_mime_types": [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+      ]
+    },
+    {
+      "id": "inquiry-attachments",
+      "public": false,
+      "file_size_limit": 10485760,
+      "allowed_mime_types": [
+        "application/pdf",
+        "application/msword",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/vnd.ms-excel",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "image/jpeg",
+        "image/png"
+      ],
+      "f4_hardened": true
+    },
+    {
+      "id": "offer-images",
+      "public": true,
+      "file_size_limit": 5242880,
+      "allowed_mime_types": [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+      ]
+    }
+  ]
+}
