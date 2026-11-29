@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import Footer from "@/components/Footer";
 import PanelNavbar from "@/components/PanelNavbar";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import CertificateAdminFiltersClient from "./CertificateAdminFiltersClient";
 import CertificateAdminListClient from "./CertificateAdminListClient";
@@ -37,17 +38,17 @@ async function requireAdmin() {
     redirect("/logowanie");
   }
 
-  const { data: profile } = await supabase
+  const { data: profile, error } = await supabase
     .from("profiles")
     .select("role")
     .eq("id", user.id)
     .maybeSingle();
 
-  if (profile?.role !== "admin") {
+  if (error || profile?.role !== "admin") {
     redirect("/panel");
   }
 
-  return supabase;
+  return createAdminClient();
 }
 
 function getSingleParam(

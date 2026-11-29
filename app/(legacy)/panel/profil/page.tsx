@@ -10,8 +10,13 @@ import CompanyCertificatesSection from "./CompanyCertificatesSection";
 import CompanyProfileFormClient from "./CompanyProfileFormClient";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 
-type CompanyCertificate =
-  Database["public"]["Tables"]["company_certificates"]["Row"];
+type CompanyCertificate = Omit<
+  Database["public"]["Tables"]["company_certificates"]["Row"],
+  "admin_note" | "verified_by"
+>;
+
+const OWNER_CERTIFICATE_SELECT =
+  "id, company_id, name, issuer, certificate_number, issued_at, expires_at, visibility, verification_status, file_bucket, file_path, file_name, mime_type, size_bytes, verified_at, created_at, updated_at";
 
 type CompanyProfilePageProps = {
   searchParams?: {
@@ -75,7 +80,7 @@ export default async function CompanyProfilePage({
   if (company?.id) {
     const { data: certificatesData } = await supabase
       .from("company_certificates")
-      .select("*")
+      .select(OWNER_CERTIFICATE_SELECT)
       .eq("company_id", company.id)
       .order("created_at", { ascending: false });
 

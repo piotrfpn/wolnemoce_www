@@ -7,8 +7,13 @@ import { createClient } from "@/lib/supabase/client";
 
 import type { PanelProfileDictionary } from "@/lib/i18n/types";
 
-type CompanyCertificate =
-  Database["public"]["Tables"]["company_certificates"]["Row"];
+type CompanyCertificate = Omit<
+  Database["public"]["Tables"]["company_certificates"]["Row"],
+  "admin_note" | "verified_by"
+>;
+
+const OWNER_CERTIFICATE_SELECT =
+  "id, company_id, name, issuer, certificate_number, issued_at, expires_at, visibility, verification_status, file_bucket, file_path, file_name, mime_type, size_bytes, verified_at, created_at, updated_at";
 
 type CertificateVisibility = "public" | "private";
 
@@ -244,7 +249,7 @@ export default function CompanyCertificatesSection({
     const { data, error: insertError } = await supabase
       .from("company_certificates")
       .insert(insertPayload)
-      .select("*")
+      .select(OWNER_CERTIFICATE_SELECT)
       .single();
 
     if (insertError) {

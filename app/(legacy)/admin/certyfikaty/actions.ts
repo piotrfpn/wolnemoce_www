@@ -1,6 +1,7 @@
 "use server";
 
 
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type {
   CertificateActionResult,
@@ -43,7 +44,7 @@ async function requireAdmin() {
     throw new Error("Forbidden");
   }
 
-  return { supabase, userId: user.id };
+  return { supabase, adminClient: createAdminClient(), userId: user.id };
 }
 
 function normalizeNote(note: string) {
@@ -76,7 +77,7 @@ export async function updateCertificateModeration(
     return { error: "Brak uprawnień administratora." };
   }
 
-  const { data: certificate, error: fetchError } = await admin.supabase
+  const { data: certificate, error: fetchError } = await admin.adminClient
     .from("company_certificates")
     .select("id, company_id, admin_note")
     .eq("id", certificateId)
@@ -102,7 +103,7 @@ export async function updateCertificateModeration(
           admin_note: nextNote ?? certificate.admin_note ?? null,
         };
 
-  const { error: updateError } = await admin.supabase
+  const { error: updateError } = await admin.adminClient
     .from("company_certificates")
     .update(updatePayload)
     .eq("id", certificateId);
@@ -111,7 +112,7 @@ export async function updateCertificateModeration(
     return { error: "Nie udało się zapisać moderacji certyfikatu." };
   }
 
-  const { data: company } = await admin.supabase
+  const { data: company } = await admin.adminClient
     .from("companies")
     .select("slug")
     .eq("id", certificate.company_id)
