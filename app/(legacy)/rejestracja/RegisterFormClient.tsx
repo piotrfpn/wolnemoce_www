@@ -142,6 +142,7 @@ export default function RegisterFormClient({
             hint={labels.googleHint}
             label={labels.googleSubmit}
             nextPath={safeNextPath || "/panel"}
+            referralSource={referralSource}
             onError={setError}
           />
 

@@ -18,7 +18,6 @@ import { getSafeNextPath } from "@/lib/safeNextPath";
 import { createClient } from "@/lib/supabase/client";
 import {
   appendUtmToUrl,
-  hasAnyUtm,
   readUtmFromBrowser,
   type UtmParams,
 } from "@/lib/utm";
@@ -89,20 +88,6 @@ export default function LoginFormClient({
       );
       setIsSubmitting(false);
       return;
-    }
-
-    const activeUtm = readUtmFromBrowser() ?? utm;
-    if (hasAnyUtm(activeUtm)) {
-      try {
-        await supabase.rpc("save_own_profile_utm", {
-          p_utm_source: activeUtm.utm_source ?? null,
-          p_utm_medium: activeUtm.utm_medium ?? null,
-          p_utm_campaign: activeUtm.utm_campaign ?? null,
-          p_utm_content: activeUtm.utm_content ?? null,
-        });
-      } catch {
-        // non-blocking attribution fallback
-      }
     }
 
     router.push(safeNextPath || "/panel");

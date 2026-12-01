@@ -113,8 +113,8 @@ export default async function AdminUtmPage({
               </p>
               <p className="mt-1.5">
                 Uruchom migrację{" "}
-                <code>supabase/migrations/00042_profile_utm_attribution.sql</code>{" "}
-                w SQL Editorze Supabase, aby rozpocząć zapisywanie UTM przy rejestracji.
+                <code>supabase/migrations/20261129155225_profile_utm_attribution.sql</code>{" "}
+                w bazie Supabase, aby rozpocząć zapisywanie UTM przy rejestracji.
               </p>
             </div>
           ) : null}

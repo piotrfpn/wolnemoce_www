@@ -190,10 +190,14 @@ export async function fetchAdminUtmReport(
   };
 }
 
+const CSV_LEADING_WHITESPACE_OR_CONTROL = new RegExp("^[\\s\\p{Cc}\\p{Cf}]+", "u");
+
 function escapeCsvCell(raw: string | null | undefined): string {
   const value = String(raw ?? "");
-  // Neutralize spreadsheet formula injection
-  const safe = /^[=+\-@]/.test(value) ? `'${value}` : value;
+  // Detect formula prefixes without changing the original exported text.
+  const formulaCandidate = value.normalize("NFKC").replace(CSV_LEADING_WHITESPACE_OR_CONTROL, "");
+  const needsTextPrefix = /^[=+\-@]/.test(formulaCandidate) || /^[\t\r\n]/.test(value);
+  const safe = needsTextPrefix ? `'${value}` : value;
   const escaped = safe.replace(/"/g, '""');
   return `"${escaped}"`;
 }

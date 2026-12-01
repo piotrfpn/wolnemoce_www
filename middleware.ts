@@ -2,7 +2,8 @@ import { type NextRequest, NextResponse } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 import {
   extractUtmFromSearchParams,
-  serializeUtmCookie,
+  parseUtmCookie,
+  serializeUtmJson,
   UTM_COOKIE_MAX_AGE_SECONDS,
   UTM_COOKIE_NAME,
 } from "@/lib/utm";
@@ -49,9 +50,10 @@ export async function middleware(request: NextRequest) {
 
   const { response, user } = await updateSession(request);
 
+  const existingUtm = parseUtmCookie(request.cookies.get(UTM_COOKIE_NAME)?.value);
   const incomingUtm = extractUtmFromSearchParams(request.nextUrl.searchParams);
-  if (incomingUtm) {
-    response.cookies.set(UTM_COOKIE_NAME, serializeUtmCookie(incomingUtm), {
+  if (!existingUtm && incomingUtm) {
+    response.cookies.set(UTM_COOKIE_NAME, serializeUtmJson(incomingUtm), {
       path: "/",
       maxAge: UTM_COOKIE_MAX_AGE_SECONDS,
       sameSite: "lax",

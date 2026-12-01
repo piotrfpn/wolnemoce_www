@@ -6,8 +6,11 @@ import { getSafeNextPath } from "@/lib/safeNextPath";
 import { createClient } from "@/lib/supabase/client";
 import {
   appendUtmToUrl,
+  GOOGLE_SIGNUP_UTM_HASH_PARAM,
   persistUtmInBrowser,
   readUtmFromBrowser,
+  sanitizeReferralSource,
+  serializeGoogleSignupUtm,
 } from "@/lib/utm";
 
 type GoogleOAuthButtonProps = {
@@ -15,6 +18,7 @@ type GoogleOAuthButtonProps = {
   hint?: string;
   label: string;
   nextPath?: string;
+  referralSource?: string;
   onError: (message: string) => void;
 };
 
@@ -66,6 +70,7 @@ export default function GoogleOAuthButton({
   hint,
   label,
   nextPath = "/panel",
+  referralSource,
   onError,
 }: GoogleOAuthButtonProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -77,15 +82,24 @@ export default function GoogleOAuthButton({
     const utm = readUtmFromBrowser();
     persistUtmInBrowser(utm);
 
-    const baseCallbackUrl = `${getOAuthOrigin()}/auth/callback?next=${encodeURIComponent(
-      getSafeNextPath(nextPath, "/panel")
-    )}`;
-    const redirectTo = appendUtmToUrl(baseCallbackUrl, utm);
+    const callbackUrl = new URL("/auth/callback", getOAuthOrigin());
+    callbackUrl.searchParams.set("next", getSafeNextPath(nextPath, "/panel"));
+    const referral = sanitizeReferralSource(referralSource);
+    if (referral) callbackUrl.searchParams.set("referral_source", referral);
+    const redirectTo = new URL(appendUtmToUrl(callbackUrl.toString(), utm));
+    try {
+      const snapshot = serializeGoogleSignupUtm(redirectTo.searchParams);
+      const digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(snapshot));
+      const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+      redirectTo.searchParams.set(GOOGLE_SIGNUP_UTM_HASH_PARAM, hash);
+    } catch {
+      // Continue OAuth even when the browser cannot prepare the attribution snapshot.
+    }
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo,
+        redirectTo: redirectTo.toString(),
       },
     });
 

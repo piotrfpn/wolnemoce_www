@@ -13,7 +13,10 @@ export async function GET(request: NextRequest) {
     } = await supabase.auth.getUser();
 
     if (authError || !user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401, headers: { "Cache-Control": "no-store" } }
+      );
     }
 
     const { data: profile } = await supabase
@@ -23,7 +26,10 @@ export async function GET(request: NextRequest) {
       .maybeSingle();
 
     if (profile?.role !== "admin") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json(
+        { error: "Forbidden" },
+        { status: 403, headers: { "Cache-Control": "no-store" } }
+      );
     }
 
     const sp = request.nextUrl.searchParams;
@@ -32,6 +38,13 @@ export async function GET(request: NextRequest) {
     const onlyUtm = sp.get("onlyUtm") === "1";
 
     const report = await fetchAdminUtmReport({ source, campaign, onlyUtm });
+    if (report.migrationMissing) {
+      return NextResponse.json(
+        { error: "UTM attribution schema unavailable" },
+        { status: 503, headers: { "Cache-Control": "no-store" } }
+      );
+    }
+
     const csv = buildUtmCsv(report.rows);
     const dateStamp = new Date().toISOString().slice(0, 10);
 

@@ -2646,6 +2646,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          attribution_finalized_at: string | null
           contact_email: string | null
           created_at: string
           display_name: string | null
@@ -2665,6 +2666,7 @@ export type Database = {
           utm_source: string | null
         }
         Insert: {
+          attribution_finalized_at?: string | null
           contact_email?: string | null
           created_at?: string
           display_name?: string | null
@@ -2684,6 +2686,7 @@ export type Database = {
           utm_source?: string | null
         }
         Update: {
+          attribution_finalized_at?: string | null
           contact_email?: string | null
           created_at?: string
           display_name?: string | null
@@ -2975,12 +2978,14 @@ export type Database = {
         Args: { p_company_id: string; p_new_plan: string; p_reason: string }
         Returns: undefined
       }
-      save_own_profile_utm: {
+      capture_google_profile_attribution: {
         Args: {
-          p_utm_campaign?: string | null
-          p_utm_content?: string | null
-          p_utm_medium?: string | null
-          p_utm_source?: string | null
+          p_referral_source: string | null
+          p_user_id: string
+          p_utm_campaign: string | null
+          p_utm_content: string | null
+          p_utm_medium: string | null
+          p_utm_source: string | null
         }
         Returns: boolean
       }
@@ -3000,6 +3005,18 @@ export type Database = {
       count_my_active_capacity_request_interests: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      finalize_google_signup_attribution: {
+        Args: {
+          p_referral_source: string | null
+          p_signup_proof_sha256: string
+          p_user_id: string
+          p_utm_campaign: string | null
+          p_utm_content: string | null
+          p_utm_medium: string | null
+          p_utm_source: string | null
+        }
+        Returns: boolean
       }
       get_capacity_request_interests_for_owner: {
         Args: { p_capacity_request_id: string }
