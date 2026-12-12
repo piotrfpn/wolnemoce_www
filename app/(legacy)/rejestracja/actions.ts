@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies, headers } from "next/headers";
+import { sendAdminPushNotification } from "@/lib/push/adminPush";
 import { createClient } from "@/lib/supabase/server";
 import {
   hasAnyUtm,
@@ -102,6 +103,14 @@ export async function registerUser(
   if (error) {
     return { error: error.message };
   }
+
+  const sourceHint = utm.utm_source || referralSource;
+  await sendAdminPushNotification({
+    title: "👤 Nowa rejestracja konta",
+    body: `${fullName} (${email})${sourceHint ? ` · źródło: ${sourceHint}` : ""}`,
+    url: "/admin/pozyskanie",
+    tag: `wm-register-${Date.now()}`,
+  });
 
   if (data.session) {
     return { redirectTo: redirectAfterAuth };

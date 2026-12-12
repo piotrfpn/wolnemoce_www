@@ -90,6 +90,12 @@ export default function LoginFormClient({
       return;
     }
 
+    void fetch("/api/push/activity", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event: "login" }),
+      keepalive: true,
+    }).catch(() => {});
     router.push(safeNextPath || "/panel");
     router.refresh();
   }

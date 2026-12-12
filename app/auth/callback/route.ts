@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { sendAdminPushNotification } from "@/lib/push/adminPush";
 import { getSafeNextPath } from "@/lib/safeNextPath";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -29,6 +30,36 @@ export async function GET(request: NextRequest) {
   if (error) {
     console.error("Google OAuth callback failed");
     return NextResponse.redirect(new URL("/logowanie?error=oauth", request.url));
+  }
+
+  const authUser = data?.user ?? null;
+  if (authUser) {
+    const { data: userProfile } = await supabase
+      .from("profiles")
+      .select("role, full_name")
+      .eq("id", authUser.id)
+      .maybeSingle();
+
+    if (userProfile?.role !== "admin") {
+      const createdAtMs = authUser.created_at
+        ? Date.parse(authUser.created_at)
+        : 0;
+      const isNewAccount =
+        createdAtMs > 0 && Date.now() - createdAtMs < 2 * 60 * 1000;
+      const displayName =
+        userProfile?.full_name?.trim() ||
+        authUser.email ||
+        "Użytkownik";
+
+      await sendAdminPushNotification({
+        title: isNewAccount
+          ? "👤 Nowa rejestracja (Google / e-mail)"
+          : "🔑 Logowanie użytkownika",
+        body: `${displayName} (${authUser.email ?? "brak e-maila"})`,
+        url: "/admin/pozyskanie",
+        tag: `wm-auth-${authUser.id}`,
+      });
+    }
   }
 
   const utmFromUrl = extractUtmFromSearchParams(requestUrl.searchParams);

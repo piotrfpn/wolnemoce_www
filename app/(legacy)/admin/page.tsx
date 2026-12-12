@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import Footer from "@/components/Footer";
 import LogoutButton from "@/components/LogoutButton";
 import PanelNavbar from "@/components/PanelNavbar";
+import AdminPushCard from "@/components/admin/AdminPushCard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import PendingCompaniesClient, {
@@ -214,6 +215,8 @@ export default async function AdminPage() {
               <LogoutButton />
             </div>
           </div>
+
+          <AdminPushCard />
 
           <section className="mb-10">
             <div className="mb-5">

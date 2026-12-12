@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { sendContactNotification } from "@/lib/email/contactNotifications";
+import { sendAdminPushNotification } from "@/lib/push/adminPush";
 
 export type ContactMessageResult = {
   error?: string;
@@ -19,6 +20,7 @@ const allowedSources = new Set([
   "admin_contact",
   "contact:featured_offer",
   "contact:wyroznienie-oferty",
+  "contact:reklama-branzowa",
   "contact:company_project_abuse",
 ]);
 
@@ -124,6 +126,25 @@ export async function submitContactMessage(
       source,
     });
   }
+
+  const isCommercialInquiry =
+    source === "contact:reklama-branzowa" ||
+    source === "contact:wyroznienie-oferty" ||
+    source === "contact:featured_offer" ||
+    /reklam|wyróżn|wyrozn|pro|enterprise|cennik|pakiet/i.test(
+      `${topic} ${message}`
+    );
+
+  await sendAdminPushNotification({
+    title: isCommercialInquiry
+      ? "📢 Zapytanie o reklamę / ofertę"
+      : "✉️ Nowa wiadomość z /kontakt",
+    body: `${companyName || name}${phone ? ` (${phone})` : ` (${email})`}: ${
+      topic || message.slice(0, 90)
+    }`,
+    url: "/admin/contact-messages",
+    tag: `wm-contact-${Date.now()}`,
+  });
 
   return { success: SUCCESS_MESSAGE };
 }

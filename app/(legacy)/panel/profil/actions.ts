@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { sendAdminPushNotification } from "@/lib/push/adminPush";
 import {
   searchGusByNip,
   GusApiError,
@@ -607,6 +608,19 @@ async function persistCompanyProfile(
 
     const reverificationRequired =
       wasVerified && saveResult.data.is_verified === false;
+
+    if (!ownerCompany || reverificationRequired) {
+      await sendAdminPushNotification({
+        title: !ownerCompany
+          ? "🏢 Nowa firma do akceptacji"
+          : "🏢 Firma wymaga ponownej weryfikacji",
+        body: `${saveResult.data.name}${
+          saveResult.data.location_city ? ` (${saveResult.data.location_city})` : ""
+        }`,
+        url: `/admin/firmy/${saveResult.data.id}`,
+        tag: `wm-company-${saveResult.data.id}`,
+      });
+    }
 
     return {
       result: {

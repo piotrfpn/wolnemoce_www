@@ -81,6 +81,7 @@ export default function Pricing({ locale = defaultLocale }: { locale?: Locale })
           {t.addOns.map((addOn, index) => {
             let href = "/kontakt";
             if (index === 0) href = "/kontakt?temat=wyroznienie-oferty";
+            if (index === 1) href = "/kontakt?temat=reklama-branzowa";
             if (index === 2) href = "/kontakt?temat=credos";
             if (index === 3) href = "/kontakt?temat=logimarket";
 

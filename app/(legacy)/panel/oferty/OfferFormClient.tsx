@@ -543,6 +543,16 @@ export default function OfferFormClient({
     if (targetMode === "draft") {
       router.push("/panel/oferty?draft_saved=1");
     } else if (targetMode === "pending") {
+      void fetch("/api/push/activity", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          event: "offer_pending",
+          title: title.trim(),
+          companyName: company.name ?? "",
+        }),
+        keepalive: true,
+      }).catch(() => {});
       router.push("/panel/oferty?pending_saved=1");
     } else {
       router.push("/panel/oferty");
