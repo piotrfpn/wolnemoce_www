@@ -10,6 +10,7 @@ const LABELS: Record<Locale, string> = {
   es: "Configurar cookies",
   fr: "Paramètres cookies",
   uk: "Налаштування cookies",
+  zh: "Cookie 设置",
 };
 
 export default function CookieSettingsButton({

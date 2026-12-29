@@ -7,7 +7,7 @@ import type {
 
 // Server-side taxonomy batch. Future server components should use it to build
 // a serializable payload for the active locale before passing data to clients.
-type LocaleLabels = Record<Locale, string>;
+type LocaleLabels = Partial<Record<Locale, string>> & { pl: string; en: string };
 
 type ServiceLabelRegistry<TValue extends string> = Record<
   TValue,
@@ -1737,15 +1737,70 @@ function assertCapacityRequestServiceValue(
   }
 }
 
+const zhServiceLabels: Partial<Record<CapacityRequestServiceValue, string>> = {
+  "Obróbka CNC": "CNC数控加工",
+  Toczenie: "车削加工",
+  Frezowanie: "铣削加工",
+  "Spawanie MIG/MAG": "MIG/MAG焊接",
+  "Spawanie TIG": "TIG焊接",
+  "Cięcie laserowe": "激光切割",
+  "Gięcie blach": "钣金折弯",
+  "Obróbka powierzchniowa": "表面处理",
+  "Montaż konstrukcji stalowych": "钢结构装配",
+  "Formowanie wtryskowe": "注塑成型",
+  Wytłaczanie: "挤出成型",
+  Termoformowanie: "热成型",
+  "Produkcja form wtryskowych": "注塑模具制造",
+  "Montaż elementów z tworzyw": "塑料件装配",
+  "Montaż SMT": "SMT贴片加工",
+  "Montaż THT": "THT插件焊接",
+  "Projektowanie PCB": "PCB设计",
+  "Testowanie elektroniki": "电子测试",
+  "Montaż wiązek kablowych": "线束装配",
+  "Budowa szaf sterowniczych": "控制柜制造",
+  "Programowanie PLC": "PLC编程",
+  Robotyzacja: "工业机器人集成",
+  "Integracja linii produkcyjnych": "产线自动化集成",
+  "Lakierowanie proszkowe": "粉末喷涂",
+  "Lakierowanie mokre": "液体喷涂",
+  Kataforeza: "电泳涂装 (KTL)",
+  "Druk 3D FDM": "FDM 3D打印",
+  "Druk 3D SLA / DLP": "SLA / DLP 3D打印",
+  "Druk 3D SLS / MJF": "SLS / MJF 3D打印",
+  "Druk 3D z metalu": "金属3D打印",
+  Prototypowanie: "手板原型制作",
+  "Skanowanie 3D": "3D扫描",
+  "Transport krajowy": "国内运输",
+  "Transport międzynarodowy": "国际物流运输",
+  "Konfekcjonowanie i pakowanie": "分拣与包装",
+  "Obsługa e-commerce": "电商履约服务",
+  "Składowanie paletowe": "托盘仓储",
+  "Magazynowanie krótkoterminowe": "短期仓储",
+  "Magazynowanie długoterminowe": "长期仓储",
+  "Szycie odzieży": "服装缝制加工",
+  "Szycie tapicerskie": "软体家具缝制",
+  "Krojenie tkanin": "面料裁剪",
+  "Stolarka CNC": "木工CNC加工",
+  "Produkcja mebli": "家具制造",
+  "Druk cyfrowy i offsetowy": "数码与胶印印刷",
+  "Opakowania i etykiety": "包装与标签印刷",
+};
+
 export function getCapacityRequestServiceLabel(
   value: string,
   locale: Locale
 ): string {
+  if (locale === "zh") {
+    const zhLabel = zhServiceLabels[value as CapacityRequestServiceValue];
+    if (zhLabel) {
+      return zhLabel;
+    }
+  }
   const labelObj = allServiceLabels[value as CapacityRequestServiceValue];
   if (!labelObj) {
     return value;
   }
-  return labelObj[locale] ?? value;
+  return labelObj[locale] ?? labelObj.en ?? value;
 }
 
 export function getCapacityRequestServiceOptions(

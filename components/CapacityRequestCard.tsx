@@ -18,6 +18,7 @@ const intlLocales: Record<Locale, string> = {
   uk: "uk-UA",
   es: "es-ES",
   fr: "fr-FR",
+  zh: "zh-CN",
 };
 
 function formatRequestDate(value: string | null, locale: Locale, fallback: string) {

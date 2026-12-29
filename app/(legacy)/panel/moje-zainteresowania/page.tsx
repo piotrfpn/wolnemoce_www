@@ -50,6 +50,7 @@ const formatDate = (dateString: string, loc: string) => {
     uk: "uk-UA",
     es: "es-ES",
     fr: "fr-FR",
+    zh: "zh-CN",
   };
   const intlLocale = localeMap[loc] || "pl-PL";
   return new Intl.DateTimeFormat(intlLocale, {

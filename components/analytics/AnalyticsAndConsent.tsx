@@ -129,6 +129,22 @@ const BANNER_COPY: Record<Locale, BannerCopy> = {
     marketingLabel: "Маркетингові (Meta Pixel)",
     marketingDesc: "Дозволяють оцінювати ефективність кампаній у Facebook та Instagram.",
   },
+  zh: {
+    title: "Cookie 与隐私设置",
+    description:
+      "我们使用必要的 Cookie 以保障平台正常运行，并在征得您同意后使用分析 Cookie（Google Analytics 4）和营销 Cookie（Meta Pixel）。",
+    policyLink: "Cookie 政策",
+    acceptAll: "全部接受",
+    necessaryOnly: "仅必要",
+    customize: "自定义设置",
+    savePreferences: "保存选择",
+    necessaryLabel: "必要 Cookie",
+    necessaryDesc: "用于登录、安全防护和表单功能（始终启用）。",
+    analyticsLabel: "分析 Cookie (GA4)",
+    analyticsDesc: "帮助我们分析访问流量并优化平台体验。",
+    marketingLabel: "营销 Cookie (Meta Pixel)",
+    marketingDesc: "用于衡量社交媒体推广活动的效果。",
+  },
 };
 
 const GA_MEASUREMENT_ID = (process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "").trim();

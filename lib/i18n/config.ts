@@ -1,6 +1,6 @@
 export const defaultLocale = "pl" as const;
 
-export const supportedLocales = ["pl", "en", "de", "uk", "es", "fr"] as const;
+export const supportedLocales = ["pl", "en", "de", "uk", "es", "fr", "zh"] as const;
 
 export const prefixedLocales = supportedLocales.filter(
   (locale) => locale !== defaultLocale

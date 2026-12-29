@@ -15,6 +15,7 @@ const LANGUAGE_MAP: Record<string, string> = {
   es: "es",
   fr: "fr",
   uk: "uk-UA",
+  zh: "zh-CN",
 };
 
 const IGNORED_RULE_IDS = new Set([
