@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import "../globals.css";
 import AnalyticsAndConsent from "@/components/analytics/AnalyticsAndConsent";
+import PageVisitTracker from "@/components/analytics/PageVisitTracker";
 import { getAbsoluteUrl, getSiteUrl } from "@/lib/seo";
 
 const inter = Inter({
@@ -63,6 +64,7 @@ export default function RootLayout({
     <html lang="pl">
       <body className={inter.className}>
         {children}
+        <PageVisitTracker locale="pl" />
         <AnalyticsAndConsent locale="pl" />
       </body>
     </html>

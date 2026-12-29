@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import "../../globals.css";
 import AnalyticsAndConsent from "@/components/analytics/AnalyticsAndConsent";
+import PageVisitTracker from "@/components/analytics/PageVisitTracker";
 import { defaultLocale, isSupportedLocale } from "@/lib/i18n/config";
 import { getAbsoluteUrl, getSiteUrl } from "@/lib/seo";
 
@@ -74,6 +75,7 @@ export default function LocaleRootLayout({
     <html lang={locale}>
       <body className={inter.className}>
         {children}
+        <PageVisitTracker locale={locale} />
         <AnalyticsAndConsent locale={locale} />
       </body>
     </html>

@@ -47,6 +47,48 @@ export type Database = {
         }
         Relationships: []
       }
+      page_visits: {
+        Row: {
+          country: string | null
+          device_type: string | null
+          id: number
+          locale: string | null
+          path: string
+          referrer_host: string | null
+          session_id: string
+          user_id: string | null
+          utm_campaign: string | null
+          utm_source: string | null
+          visited_at: string
+        }
+        Insert: {
+          country?: string | null
+          device_type?: string | null
+          id?: number
+          locale?: string | null
+          path: string
+          referrer_host?: string | null
+          session_id: string
+          user_id?: string | null
+          utm_campaign?: string | null
+          utm_source?: string | null
+          visited_at?: string
+        }
+        Update: {
+          country?: string | null
+          device_type?: string | null
+          id?: number
+          locale?: string | null
+          path?: string
+          referrer_host?: string | null
+          session_id?: string
+          user_id?: string | null
+          utm_campaign?: string | null
+          utm_source?: string | null
+          visited_at?: string
+        }
+        Relationships: []
+      }
       ad_campaigns: {
         Row: {
           billing_provider: string | null
