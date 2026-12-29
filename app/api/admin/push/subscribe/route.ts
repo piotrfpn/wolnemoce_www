@@ -5,6 +5,11 @@ import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
+type AdminDeviceSummary = {
+  email: string;
+  count: number;
+};
+
 async function requireAdminUser() {
   const supabase = createClient();
   const {
@@ -23,7 +28,74 @@ async function requireAdminUser() {
   return user;
 }
 
-export async function GET() {
+async function loadAdminDeviceSummary(currentEndpoint?: string | null): Promise<{
+  subscribedCount: number;
+  adminDevices: AdminDeviceSummary[];
+  isCurrentEndpointInDb: boolean;
+  migrationMissing: boolean;
+}> {
+  const adminClient = createAdminClient();
+
+  const [profilesRes, subsRes] = await Promise.all([
+    adminClient
+      .from("profiles")
+      .select("id, email, full_name")
+      .eq("role", "admin"),
+    adminClient
+      .from("admin_push_subscriptions")
+      .select("id, user_id, endpoint"),
+  ]);
+
+  if (subsRes.error) {
+    const isMissing =
+      subsRes.error.code === "42P01" ||
+      subsRes.error.message.toLowerCase().includes("admin_push_subscriptions");
+    return {
+      subscribedCount: 0,
+      adminDevices: [],
+      isCurrentEndpointInDb: false,
+      migrationMissing: isMissing,
+    };
+  }
+
+  const subs = subsRes.data ?? [];
+  const countByUserId = new Map<string, number>();
+  let isCurrentEndpointInDb = false;
+
+  for (const sub of subs) {
+    countByUserId.set(sub.user_id, (countByUserId.get(sub.user_id) ?? 0) + 1);
+    if (currentEndpoint && sub.endpoint === currentEndpoint) {
+      isCurrentEndpointInDb = true;
+    }
+  }
+
+  const authUsersRes = await adminClient.auth.admin.listUsers({
+    page: 1,
+    perPage: 200,
+  });
+  const emailByUserId = new Map<string, string>();
+  for (const u of authUsersRes.data?.users ?? []) {
+    if (u.id && u.email) {
+      emailByUserId.set(u.id, u.email);
+    }
+  }
+
+  const adminDevices: AdminDeviceSummary[] = (profilesRes.data ?? []).map(
+    (p) => ({
+      email: p.email || emailByUserId.get(p.id) || p.full_name || "Admin",
+      count: countByUserId.get(p.id) ?? 0,
+    })
+  );
+
+  return {
+    subscribedCount: subs.length,
+    adminDevices,
+    isCurrentEndpointInDb,
+    migrationMissing: false,
+  };
+}
+
+export async function GET(request: NextRequest) {
   const user = await requireAdminUser();
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -31,36 +103,25 @@ export async function GET() {
 
   const configured = isWebPushConfigured();
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim() || null;
-
-  let subscribedCount = 0;
-  let migrationMissing = false;
+  const endpointParam = request.nextUrl.searchParams.get("endpoint");
 
   try {
-    const adminClient = createAdminClient();
-    const { count, error } = await adminClient
-      .from("admin_push_subscriptions")
-      .select("id", { count: "exact", head: true });
-
-    if (error) {
-      if (
-        error.code === "42P01" ||
-        error.message.toLowerCase().includes("admin_push_subscriptions")
-      ) {
-        migrationMissing = true;
-      }
-    } else {
-      subscribedCount = count ?? 0;
-    }
+    const summary = await loadAdminDeviceSummary(endpointParam);
+    return NextResponse.json({
+      configured,
+      publicKey,
+      ...summary,
+    });
   } catch {
-    migrationMissing = true;
+    return NextResponse.json({
+      configured,
+      publicKey,
+      subscribedCount: 0,
+      adminDevices: [],
+      isCurrentEndpointInDb: false,
+      migrationMissing: true,
+    });
   }
-
-  return NextResponse.json({
-    configured,
-    publicKey,
-    subscribedCount,
-    migrationMissing,
-  });
 }
 
 export async function POST(request: NextRequest) {
@@ -111,11 +172,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { count } = await adminClient
-      .from("admin_push_subscriptions")
-      .select("id", { count: "exact", head: true });
+    const summary = await loadAdminDeviceSummary(endpoint);
 
-    return NextResponse.json({ ok: true, subscribedCount: count ?? 1 });
+    return NextResponse.json({
+      ok: true,
+      subscribedCount: summary.subscribedCount,
+      adminDevices: summary.adminDevices,
+    });
   } catch {
     return NextResponse.json(
       { error: "Błąd zapisu subskrypcji push." },
@@ -144,11 +207,13 @@ export async function DELETE(request: NextRequest) {
       .eq("endpoint", endpoint)
       .eq("user_id", user.id);
 
-    const { count } = await adminClient
-      .from("admin_push_subscriptions")
-      .select("id", { count: "exact", head: true });
+    const summary = await loadAdminDeviceSummary(null);
 
-    return NextResponse.json({ ok: true, subscribedCount: count ?? 0 });
+    return NextResponse.json({
+      ok: true,
+      subscribedCount: summary.subscribedCount,
+      adminDevices: summary.adminDevices,
+    });
   } catch {
     return NextResponse.json(
       { error: "Nie udało się usunąć subskrypcji." },

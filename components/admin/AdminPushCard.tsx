@@ -2,10 +2,17 @@
 
 import { useEffect, useState } from "react";
 
+type AdminDeviceSummary = {
+  email: string;
+  count: number;
+};
+
 type PushStatusResponse = {
   configured: boolean;
   publicKey: string | null;
   subscribedCount: number;
+  adminDevices: AdminDeviceSummary[];
+  isCurrentEndpointInDb: boolean;
   migrationMissing: boolean;
 };
 
@@ -45,26 +52,77 @@ export default function AdminPushCard() {
     setIsSupported(supported);
 
     async function init() {
-      try {
-        const res = await fetch("/api/admin/push/subscribe", {
-          cache: "no-store",
-        });
-        if (res.ok) {
-          const data = (await res.json()) as PushStatusResponse;
-          setStatus(data);
-        }
-      } catch {
-        // ignore initial status fetch error
-      }
+      let existingSub: PushSubscription | null = null;
 
       if (supported) {
         try {
           const registration = await navigator.serviceWorker.register("/sw.js");
-          const existing = await registration.pushManager.getSubscription();
-          setIsSubscribed(Boolean(existing));
+          existingSub = await registration.pushManager.getSubscription();
         } catch {
           // ignore service worker init error
         }
+      }
+
+      try {
+        const endpointQuery = existingSub?.endpoint
+          ? `?endpoint=${encodeURIComponent(existingSub.endpoint)}`
+          : "";
+        const res = await fetch(`/api/admin/push/subscribe${endpointQuery}`, {
+          cache: "no-store",
+        });
+
+        if (res.ok) {
+          const data = (await res.json()) as PushStatusResponse;
+          setStatus(data);
+
+          // Auto-resync: if browser has an active subscription & permission,
+          // but the endpoint was removed/expired in DB, re-register it silently.
+          if (
+            existingSub &&
+            !data.isCurrentEndpointInDb &&
+            data.configured &&
+            !data.migrationMissing &&
+            Notification.permission === "granted"
+          ) {
+            const json = existingSub.toJSON();
+            if (json.endpoint && json.keys?.p256dh && json.keys?.auth) {
+              const syncRes = await fetch("/api/admin/push/subscribe", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  endpoint: json.endpoint,
+                  keys: json.keys,
+                }),
+              });
+              if (syncRes.ok) {
+                const synced = (await syncRes.json()) as {
+                  subscribedCount?: number;
+                  adminDevices?: AdminDeviceSummary[];
+                };
+                setStatus((prev) =>
+                  prev
+                    ? {
+                        ...prev,
+                        subscribedCount:
+                          synced.subscribedCount ?? prev.subscribedCount,
+                        adminDevices: synced.adminDevices ?? prev.adminDevices,
+                        isCurrentEndpointInDb: true,
+                      }
+                    : prev
+                );
+                setIsSubscribed(true);
+                setFeedback(
+                  "Subskrypcja tego urządzenia została automatycznie odnowiona."
+                );
+                return;
+              }
+            }
+          }
+
+          setIsSubscribed(Boolean(existingSub && data.isCurrentEndpointInDb));
+        }
+      } catch {
+        // ignore initial status fetch error
       }
     }
 
@@ -112,6 +170,7 @@ export default function AdminPushCard() {
       const data = (await res.json()) as {
         ok?: boolean;
         subscribedCount?: number;
+        adminDevices?: AdminDeviceSummary[];
         error?: string;
       };
 
@@ -123,7 +182,12 @@ export default function AdminPushCard() {
       setIsSubscribed(true);
       setStatus((prev) =>
         prev
-          ? { ...prev, subscribedCount: data.subscribedCount ?? prev.subscribedCount + 1 }
+          ? {
+              ...prev,
+              subscribedCount: data.subscribedCount ?? prev.subscribedCount + 1,
+              adminDevices: data.adminDevices ?? prev.adminDevices,
+              isCurrentEndpointInDb: true,
+            }
           : prev
       );
       setFeedback("Powiadomienia push na tym urządzeniu zostały włączone!");
@@ -154,10 +218,18 @@ export default function AdminPushCard() {
           body: JSON.stringify({ endpoint }),
         });
         if (res.ok) {
-          const data = (await res.json()) as { subscribedCount?: number };
+          const data = (await res.json()) as {
+            subscribedCount?: number;
+            adminDevices?: AdminDeviceSummary[];
+          };
           setStatus((prev) =>
             prev
-              ? { ...prev, subscribedCount: data.subscribedCount ?? 0 }
+              ? {
+                  ...prev,
+                  subscribedCount: data.subscribedCount ?? 0,
+                  adminDevices: data.adminDevices ?? prev.adminDevices,
+                  isCurrentEndpointInDb: false,
+                }
               : prev
           );
         }
@@ -194,7 +266,9 @@ export default function AdminPushCard() {
       }
       setFeedback(
         data.sent && data.sent > 0
-          ? `Wysłano testowy push na ${data.sent} urządzeń adminów.`
+          ? `Wysłano testowy push na ${data.sent} urządzeń adminów${
+              data.failed ? ` (błędów: ${data.failed})` : ""
+            }.`
           : "Brak aktywnych urządzeń adminów — najpierw kliknij „Włącz powiadomienia”."
       );
     } catch {
@@ -219,6 +293,31 @@ export default function AdminPushCard() {
               </span>
             ) : null}
           </div>
+
+          {status?.adminDevices && status.adminDevices.length > 0 ? (
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {status.adminDevices.map((admin) => (
+                <span
+                  key={admin.email}
+                  className={
+                    admin.count > 0
+                      ? "inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800"
+                      : "inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800"
+                  }
+                >
+                  <i
+                    className={`fas ${
+                      admin.count > 0 ? "fa-check-circle" : "fa-circle-exclamation"
+                    }`}
+                  ></i>
+                  <span>
+                    {admin.email} ({admin.count})
+                  </span>
+                </span>
+              ))}
+            </div>
+          ) : null}
+
           <p className="mt-2 text-sm text-slate-600">
             Otrzymuj natychmiastowe powiadomienia push o nowych rejestracjach, logowaniach,
             firmach i ofertach do akceptacji oraz zapytaniach o reklamę z <code>/kontakt</code>.
