@@ -333,7 +333,7 @@ export default function AdminPushCard() {
 
           {status && status.migrationMissing ? (
             <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              Uruchom migrację <code>00043_admin_push_subscriptions.sql</code> w Supabase SQL Editor.
+              Brakuje tabeli subskrypcji Web Push. Skontaktuj się z osobą odpowiedzialną za wdrożenia.
             </p>
           ) : null}
 
