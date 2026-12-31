@@ -252,7 +252,13 @@ export default async function SentInquiriesPage() {
   const offerIds = Array.from(new Set(items.map((i) => i.offer_id).filter(Boolean))) as string[];
   const companyIds = Array.from(new Set(items.map((i) => i.company_id).filter(Boolean))) as string[];
 
-  // 3. Fetch public details in parallel
+  type SentInquiryCompany = {
+    id: string;
+    name: string | null;
+    slug: string | null;
+  };
+
+  // 3. Fetch contextual details in parallel
   const [offersResult, companiesResult] = await Promise.all([
     offerIds.length > 0
       ? supabase
@@ -261,10 +267,9 @@ export default async function SentInquiriesPage() {
           .in("id", offerIds)
       : { data: null, error: null },
     companyIds.length > 0
-      ? supabase
-          .from("companies")
-          .select("id, name, slug")
-          .in("id", companyIds)
+      ? supabase.rpc("get_my_sent_inquiry_companies", {
+          p_company_ids: companyIds,
+        })
       : { data: null, error: null },
   ]);
 
@@ -275,8 +280,13 @@ export default async function SentInquiriesPage() {
     console.error("Error fetching companies details:", companiesResult.error);
   }
 
+  const sentCompanies: SentInquiryCompany[] =
+    !companiesResult.error && Array.isArray(companiesResult.data)
+      ? (companiesResult.data as SentInquiryCompany[])
+      : [];
+
   const offersMap = new Map(offersResult.data?.map((o) => [o.id, o]) ?? []);
-  const companiesMap = new Map(companiesResult.data?.map((c) => [c.id, c]) ?? []);
+  const companiesMap = new Map(sentCompanies.map((c) => [c.id, c]));
 
   // 4. Map the components
   const mappedInquiries = items.map((inquiry) => {

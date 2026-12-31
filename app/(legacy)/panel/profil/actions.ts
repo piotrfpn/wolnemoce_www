@@ -454,6 +454,25 @@ function toSavedCompanyProfile(
   };
 }
 
+type TaxIdentifierCheckStatus =
+  | "available"
+  | "registered_by_other"
+  | "registered_by_self_other_record";
+
+function parseTaxIdentifierCheckStatus(
+  value: unknown
+): TaxIdentifierCheckStatus | null {
+  if (
+    value === "available" ||
+    value === "registered_by_other" ||
+    value === "registered_by_self_other_record"
+  ) {
+    return value;
+  }
+
+  return null;
+}
+
 async function persistCompanyProfile(
   input: CompanyProfileInput
 ): Promise<PersistCompanyProfileOutcome> {
@@ -489,30 +508,28 @@ async function persistCompanyProfile(
       };
     }
 
-    const duplicateResult = normalized.data.isPolish
-      ? await supabase
-          .from("companies")
-          .select("id, user_id")
-          .eq("nip", normalized.data.nip ?? "")
-          .maybeSingle()
-      : await supabase
-          .from("companies")
-          .select("id, user_id")
-          .eq("country_code", normalized.data.countryCode)
-          .eq("tax_id", normalized.data.taxId ?? "")
-          .maybeSingle();
+    const duplicateStatusResult = await supabase.rpc(
+      "check_company_tax_identifier_status",
+      {
+        p_country_code: normalized.data.countryCode,
+        p_nip: normalized.data.isPolish ? normalized.data.nip : null,
+        p_tax_id: normalized.data.isPolish ? null : normalized.data.taxId,
+        p_exclude_company_id: ownerCompany?.id ?? null,
+      }
+    );
 
-    if (duplicateResult.error) {
+    const duplicateStatus = duplicateStatusResult.error
+      ? null
+      : parseTaxIdentifierCheckStatus(duplicateStatusResult.data);
+
+    if (!duplicateStatus) {
       return {
         result: { success: false, errorKey: "profileSaveError" },
         shouldRevalidate: false,
       };
     }
 
-    if (
-      duplicateResult.data &&
-      duplicateResult.data.user_id !== user.id
-    ) {
+    if (duplicateStatus === "registered_by_other") {
       return {
         result: {
           success: false,
@@ -524,11 +541,7 @@ async function persistCompanyProfile(
       };
     }
 
-    if (
-      ownerCompany &&
-      duplicateResult.data &&
-      duplicateResult.data.id !== ownerCompany.id
-    ) {
+    if (duplicateStatus === "registered_by_self_other_record") {
       return {
         result: {
           success: false,
@@ -676,20 +689,25 @@ export async function lookupCompanyInGus(nipInput: string): Promise<GusLookupRes
     return { error: invalidNipMessage };
   }
 
-  const existingCompanyResult = await supabase
-    .from("companies")
-    .select("id, user_id")
-    .eq("nip", nip)
-    .maybeSingle();
+  const existingCompanyStatusResult = await supabase.rpc(
+    "check_company_tax_identifier_status",
+    {
+      p_country_code: "PL",
+      p_nip: nip,
+      p_tax_id: null,
+      p_exclude_company_id: null,
+    }
+  );
 
-  if (existingCompanyResult.error) {
+  const existingCompanyStatus = existingCompanyStatusResult.error
+    ? null
+    : parseTaxIdentifierCheckStatus(existingCompanyStatusResult.data);
+
+  if (!existingCompanyStatus) {
     return { error: gusFallbackMessage };
   }
 
-  if (
-    existingCompanyResult.data &&
-    existingCompanyResult.data.user_id !== user.id
-  ) {
+  if (existingCompanyStatus === "registered_by_other") {
     return { error: "Firma z tym NIP jest już zarejestrowana w systemie." };
   }
 

@@ -241,7 +241,7 @@ export async function submitInquiry(
   const { data: offer, error: offerError } = await supabase
     .from("offers")
     .select(
-      "id, company_id, title, branch, service_type, status, companies!inner(name)"
+      "id, company_id, title, branch, service_type, status, companies:public_companies!inner(name)"
     )
     .eq("id", offerId)
     .eq("status", "active")
