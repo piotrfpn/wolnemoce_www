@@ -15,7 +15,7 @@ async function getActiveOffer(slug?: string) {
   const { data, error } = await supabase
     .from("offers")
     .select(
-      "id, title, slug, branch, service_type, power_available, lead_time, status, companies!inner(id, name, slug, location_voivodeship, location_city, is_verified)"
+      "id, title, slug, branch, service_type, power_available, lead_time, status, companies:public_companies!inner(id, name, slug, location_voivodeship, location_city, is_verified)"
     )
     .eq("slug", slug)
     .eq("status", "active")

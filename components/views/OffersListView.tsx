@@ -114,7 +114,7 @@ async function getCompanyIdsByName(query: string) {
 
   const supabase = createClient();
   const { data } = await supabase
-    .from("companies")
+    .from("public_companies")
     .select("id")
     .ilike("name", `%${query}%`)
     .limit(50);
@@ -126,7 +126,7 @@ async function getFilterCities(country?: string) {
   const supabase = createClient();
   let query = supabase
     .from("offers")
-    .select("companies!inner(location_city)")
+    .select("companies:public_companies!inner(location_city)")
     .eq("status", "active");
 
   if (country && SUPPORTED_COUNTRIES.includes(country)) {
@@ -165,7 +165,7 @@ async function getPublicOffers(
   let query = supabase
     .from("offers")
     .select(
-      "id, title, slug, branch, service_type, description, power_available, min_order, lead_time, status, is_featured, featured_until, featured_priority, created_at, companies!inner(name, slug, description, location_voivodeship, location_city, country_code, is_verified, website_url), offer_images(id, path, alt, sort_order)"
+      "id, title, slug, branch, service_type, description, power_available, min_order, lead_time, status, is_featured, featured_until, featured_priority, created_at, companies:public_companies!inner(name, slug, description, location_voivodeship, location_city, country_code, is_verified, website_url), offer_images(id, path, alt, sort_order)"
     )
     .eq("status", "active");
 

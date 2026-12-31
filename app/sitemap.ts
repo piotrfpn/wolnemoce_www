@@ -43,7 +43,7 @@ async function getActiveOfferRoutes() {
 
   const { data, error } = await supabase
     .from("offers")
-    .select("slug, companies!inner(slug, is_verified)")
+    .select("slug, companies:public_companies!inner(slug, is_verified)")
     .eq("status", "active")
     .eq("companies.is_verified", true)
     .not("slug", "is", null)
@@ -70,7 +70,7 @@ async function getPublicCompanyRoutes() {
   }
 
   const verifiedCompaniesResult = await supabase
-    .from("companies")
+    .from("public_companies")
     .select("slug")
     .eq("is_verified", true)
     .not("slug", "is", null)

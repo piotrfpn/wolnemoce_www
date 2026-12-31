@@ -98,7 +98,7 @@ function getInitials(name: string | null) {
 async function getCompanyBySlug(slug: string) {
   const supabase = createClient();
   const { data, error } = await supabase
-    .from("companies")
+    .from("public_companies")
     .select(
       "id, slug, name, description, industry, industries, service_types, location_voivodeship, location_city, website_url, is_verified, presentation_file_name, nip, regon, krs, legal_form, business_status, primary_pkd, location_full_address"
     )

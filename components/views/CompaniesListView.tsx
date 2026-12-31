@@ -54,7 +54,7 @@ async function getVerifiedCompanies() {
   }
 
   const { data, error } = await supabase
-    .from("companies")
+    .from("public_companies")
     .select(
       "id, slug, name, description, industry, industries, service_types, location_voivodeship, location_city, website_url, is_verified, created_at, country_code"
     )
