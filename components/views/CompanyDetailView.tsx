@@ -196,6 +196,7 @@ function formatCertificateDate(value: string | null, locale: Locale) {
     uk: "uk-UA",
     es: "es-ES",
     fr: "fr-FR",
+    zh: "zh-CN",
   };
 
   return new Intl.DateTimeFormat(dateLocales[locale]).format(new Date(value));

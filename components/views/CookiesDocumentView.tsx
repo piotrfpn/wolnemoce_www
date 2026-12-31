@@ -55,6 +55,7 @@ export default function CookiesDocumentView({ locale = defaultLocale }: LegalPag
                 {locale === "uk" && "Юридично обов’язковою версією Регламенту, Політики конфіденційності та Політики cookies є версія польською мовою. Переклади іншими мовами надаються виключно з інформаційною метою."}
                 {locale === "es" && "La versión legalmente vinculante de los Términos y Condiciones, la Política de Privacidad y la Política de Cookies es la versión en lengua polaca. Las traducciones a otros idiomas se proporcionan únicamente con fines informativos."}
                 {locale === "fr" && "La version juridiquement contraignante des Conditions générales, de la Politique de confidentialité et de la Politique relative aux cookies est la version en langue polonaise. Les traductions dans d’autres langues sont fournies uniquement à titre informatif."}
+                {locale === "zh" && "本服务条款、隐私政策及 Cookie 政策的具有法律约束力的版本为波兰语版本。其他语言译文仅供参考。"}
               </div>
             )}
 

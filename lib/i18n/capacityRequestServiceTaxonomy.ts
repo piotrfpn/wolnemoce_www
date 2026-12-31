@@ -7,7 +7,7 @@ import type {
 
 // Server-side taxonomy batch. Future server components should use it to build
 // a serializable payload for the active locale before passing data to clients.
-type LocaleLabels = Record<Locale, string>;
+type LocaleLabels = Partial<Record<Locale, string>> & { pl: string; en: string };
 
 type ServiceLabelRegistry<TValue extends string> = Record<
   TValue,
@@ -1737,6 +1737,44 @@ function assertCapacityRequestServiceValue(
   }
 }
 
+const zhServiceLabels: Partial<Record<CapacityRequestServiceValue, string>> = {
+  "Obróbka CNC": "CNC数控加工",
+  Toczenie: "车削加工",
+  Frezowanie: "铣削加工",
+  "Spawanie MIG/MAG": "MIG/MAG焊接",
+  "Spawanie TIG": "TIG焊接",
+  "Cięcie laserowe": "激光切割",
+  "Gięcie blach": "钣金折弯",
+  "Obróbka powierzchniowa": "表面处理",
+  "Montaż konstrukcji stalowych": "钢结构装配",
+  "Formowanie wtryskowe": "注塑成型",
+  "Wytłaczanie profili": "型材挤出",
+  Termoformowanie: "热成型",
+  "Produkcja form": "模具制造",
+  "Montaż detali z tworzyw": "塑料件装配",
+  "Testowanie elektroniki": "电子测试",
+  "Montaż wiązek kablowych": "线束装配",
+  "Szafy sterownicze": "电气控制柜",
+  "Programowanie PLC": "PLC编程",
+  Robotyzacja: "工业机器人集成",
+  "Integracja linii": "产线自动化集成",
+  "Lakierowanie proszkowe": "粉末喷涂",
+  "Lakierowanie mokre": "液体喷涂",
+  Kataforeza: "电泳涂装 (KTL)",
+  "Druk 3D FDM": "FDM 3D打印",
+  "Druk 3D SLA / DLP": "SLA / DLP 3D打印",
+  "Druk 3D SLS / MJF": "SLS / MJF 3D打印",
+  "Druk 3D z metalu": "金属3D打印",
+  Prototypowanie: "手板原型制作",
+  "Skanowanie 3D": "3D扫描",
+  "Obsługa e-commerce": "电商履约服务",
+  "Składowanie paletowe/drobnicowe": "托盘与小件仓储",
+  "Krojenie tkanin": "面料裁剪",
+  "Obróbka CNC drewna": "木工CNC加工",
+  "Druk cyfrowy i offsetowy": "数码与胶印印刷",
+  "Opakowania i etykiety": "包装与标签印刷",
+};
+
 export function getCapacityRequestServiceLabel(
   value: string,
   locale: Locale
@@ -1745,7 +1783,14 @@ export function getCapacityRequestServiceLabel(
   if (!labelObj) {
     return value;
   }
-  return labelObj[locale] ?? value;
+  if (locale === "zh") {
+    return (
+      zhServiceLabels[value as CapacityRequestServiceValue] ??
+      labelObj.en ??
+      value
+    );
+  }
+  return labelObj[locale] ?? labelObj.en ?? value;
 }
 
 export function getCapacityRequestServiceOptions(

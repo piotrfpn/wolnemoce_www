@@ -84,6 +84,7 @@ const provinceLabels = {
     uk: "Нижньосілезьке",
     es: "Baja Silesia",
     fr: "Basse-Silésie",
+    zh: "下西里西亚省",
   },
   "Kujawsko-pomorskie": {
     pl: "Kujawsko-pomorskie",
@@ -92,6 +93,7 @@ const provinceLabels = {
     uk: "Куявсько-Поморське",
     es: "Cuyavia-Pomerania",
     fr: "Couïavie-Poméranie",
+    zh: "库亚维-波美拉尼亚省",
   },
   Lubelskie: {
     pl: "Lubelskie",
@@ -100,6 +102,7 @@ const provinceLabels = {
     uk: "Люблінське",
     es: "Lublin",
     fr: "Lublin",
+    zh: "卢布林省",
   },
   Lubuskie: {
     pl: "Lubuskie",
@@ -108,6 +111,7 @@ const provinceLabels = {
     uk: "Любуське",
     es: "Lubusz",
     fr: "Lubusz",
+    zh: "卢布斯卡省",
   },
   Łódzkie: {
     pl: "Łódzkie",
@@ -116,6 +120,7 @@ const provinceLabels = {
     uk: "Лодзьке",
     es: "Łódź",
     fr: "Łódź",
+    zh: "罗兹省",
   },
   Małopolskie: {
     pl: "Małopolskie",
@@ -124,6 +129,7 @@ const provinceLabels = {
     uk: "Малопольське",
     es: "Pequeña Polonia",
     fr: "Petite-Pologne",
+    zh: "小波兰省",
   },
   Mazowieckie: {
     pl: "Mazowieckie",
@@ -132,6 +138,7 @@ const provinceLabels = {
     uk: "Мазовецьке",
     es: "Mazovia",
     fr: "Mazovie",
+    zh: "马佐夫舍省",
   },
   Opolskie: {
     pl: "Opolskie",
@@ -140,6 +147,7 @@ const provinceLabels = {
     uk: "Опольське",
     es: "Opole",
     fr: "Opole",
+    zh: "奥波莱省",
   },
   Podkarpackie: {
     pl: "Podkarpackie",
@@ -148,6 +156,7 @@ const provinceLabels = {
     uk: "Підкарпатське",
     es: "Subcarpacia",
     fr: "Basses-Carpates",
+    zh: "喀尔巴阡山省",
   },
   Podlaskie: {
     pl: "Podlaskie",
@@ -156,6 +165,7 @@ const provinceLabels = {
     uk: "Підляське",
     es: "Podlaquia",
     fr: "Podlachie",
+    zh: "波德拉谢省",
   },
   Pomorskie: {
     pl: "Pomorskie",
@@ -164,6 +174,7 @@ const provinceLabels = {
     uk: "Поморське",
     es: "Pomerania",
     fr: "Poméranie",
+    zh: "滨海省",
   },
   Śląskie: {
     pl: "Śląskie",
@@ -172,6 +183,7 @@ const provinceLabels = {
     uk: "Сілезьке",
     es: "Silesia",
     fr: "Silésie",
+    zh: "西里西亚省",
   },
   Świętokrzyskie: {
     pl: "Świętokrzyskie",
@@ -180,6 +192,7 @@ const provinceLabels = {
     uk: "Свентокшиське",
     es: "Santa Cruz",
     fr: "Sainte-Croix",
+    zh: "圣十字省",
   },
   "Warmińsko-mazurskie": {
     pl: "Warmińsko-mazurskie",
@@ -188,6 +201,7 @@ const provinceLabels = {
     uk: "Вармінсько-Мазурське",
     es: "Varmia y Masuria",
     fr: "Varmie-Mazurie",
+    zh: "瓦尔米亚-马祖里省",
   },
   Wielkopolskie: {
     pl: "Wielkopolskie",
@@ -196,6 +210,7 @@ const provinceLabels = {
     uk: "Великопольське",
     es: "Gran Polonia",
     fr: "Grande-Pologne",
+    zh: "大波兰省",
   },
   Zachodniopomorskie: {
     pl: "Zachodniopomorskie",
@@ -204,6 +219,7 @@ const provinceLabels = {
     uk: "Західнопоморське",
     es: "Pomerania Occidental",
     fr: "Poméranie occidentale",
+    zh: "西滨海省",
   },
 } satisfies LabelRegistry<CapacityRequestProvinceValue>;
 
@@ -215,6 +231,7 @@ const unitLabels = {
     uk: "шт.",
     es: "uds.",
     fr: "pcs",
+    zh: "件",
   },
   kg: {
     pl: "kg",
@@ -223,6 +240,7 @@ const unitLabels = {
     uk: "кг",
     es: "kg",
     fr: "kg",
+    zh: "公斤",
   },
   m: {
     pl: "m",
@@ -231,6 +249,7 @@ const unitLabels = {
     uk: "м",
     es: "m",
     fr: "m",
+    zh: "米",
   },
   m2: {
     pl: "m²",
@@ -239,6 +258,7 @@ const unitLabels = {
     uk: "м²",
     es: "m²",
     fr: "m²",
+    zh: "平方米",
   },
   m3: {
     pl: "m³",
@@ -247,6 +267,7 @@ const unitLabels = {
     uk: "м³",
     es: "m³",
     fr: "m³",
+    zh: "立方米",
   },
   h: {
     pl: "h",
@@ -255,6 +276,7 @@ const unitLabels = {
     uk: "год",
     es: "h",
     fr: "h",
+    zh: "小时",
   },
   partia: {
     pl: "partia",
@@ -263,6 +285,7 @@ const unitLabels = {
     uk: "партія",
     es: "lote",
     fr: "lot",
+    zh: "批次",
   },
   paleta: {
     pl: "paleta",
@@ -271,6 +294,7 @@ const unitLabels = {
     uk: "палета",
     es: "palé",
     fr: "palette",
+    zh: "托盘",
   },
   tona: {
     pl: "tona",
@@ -279,6 +303,7 @@ const unitLabels = {
     uk: "тонна",
     es: "tonelada",
     fr: "tonne",
+    zh: "吨",
   },
 } satisfies LabelRegistry<CapacityRequestUnitValue>;
 
@@ -290,6 +315,7 @@ const budgetTypeLabels = {
     uk: "Без зазначення бюджету",
     es: "Sin indicar presupuesto",
     fr: "Budget non indiqué",
+    zh: "不提供预算",
   },
   indicative: {
     pl: "Budżet orientacyjny",
@@ -298,6 +324,7 @@ const budgetTypeLabels = {
     uk: "Орієнтовний бюджет",
     es: "Presupuesto orientativo",
     fr: "Budget indicatif",
+    zh: "参考预算",
   },
   range: {
     pl: "Przedział budżetowy",
@@ -306,6 +333,7 @@ const budgetTypeLabels = {
     uk: "Діапазон бюджету",
     es: "Rango presupuestario",
     fr: "Fourchette budgétaire",
+    zh: "预算区间",
   },
 } satisfies LabelRegistry<CapacityRequestBudgetTypeValue>;
 
@@ -317,6 +345,7 @@ const industryLabels = {
     uk: "Автоматизація",
     es: "Automatización",
     fr: "Automatisation",
+    zh: "工业自动化",
   },
   "Chemia i kosmetyki": {
     pl: "Chemia i kosmetyki",
@@ -325,6 +354,7 @@ const industryLabels = {
     uk: "Хімія та косметика",
     es: "Química y cosmética",
     fr: "Chimie et cosmétiques",
+    zh: "化工与化妆品",
   },
   "Drewno i meble": {
     pl: "Drewno i meble",
@@ -333,6 +363,7 @@ const industryLabels = {
     uk: "Дерево та меблі",
     es: "Madera y muebles",
     fr: "Bois et mobilier",
+    zh: "木材与家具",
   },
   "Druk i poligrafia": {
     pl: "Druk i poligrafia",
@@ -341,6 +372,7 @@ const industryLabels = {
     uk: "Друк і поліграфія",
     es: "Impresión y artes gráficas",
     fr: "Impression et arts graphiques",
+    zh: "印刷与包装印艺",
   },
   "Druk 3D i prototypowanie": {
     pl: "Druk 3D i prototypowanie",
@@ -349,6 +381,7 @@ const industryLabels = {
     uk: "3D-друк і прототипування",
     es: "Impresión 3D y prototipado",
     fr: "Impression 3D et prototypage",
+    zh: "3D打印与手板原型",
   },
   Elektronika: {
     pl: "Elektronika",
@@ -357,6 +390,7 @@ const industryLabels = {
     uk: "Електроніка",
     es: "Electrónica",
     fr: "Électronique",
+    zh: "电子制造",
   },
   IT: {
     pl: "IT",
@@ -365,6 +399,7 @@ const industryLabels = {
     uk: "IT",
     es: "IT",
     fr: "IT",
+    zh: "信息技术 (IT)",
   },
   Lakiernictwo: {
     pl: "Lakiernictwo",
@@ -373,6 +408,7 @@ const industryLabels = {
     uk: "Фарбування та покриття",
     es: "Pintura industrial",
     fr: "Peinture industrielle",
+    zh: "工业涂装与喷涂",
   },
   Logistyka: {
     pl: "Logistyka",
@@ -381,6 +417,7 @@ const industryLabels = {
     uk: "Логістика",
     es: "Logística",
     fr: "Logistique",
+    zh: "物流运输",
   },
   Magazynowanie: {
     pl: "Magazynowanie",
@@ -389,6 +426,7 @@ const industryLabels = {
     uk: "Складування",
     es: "Almacenamiento",
     fr: "Entreposage",
+    zh: "仓储服务",
   },
   Marketing: {
     pl: "Marketing",
@@ -397,6 +435,7 @@ const industryLabels = {
     uk: "Маркетинг",
     es: "Marketing",
     fr: "Marketing",
+    zh: "市场营销",
   },
   Metalurgia: {
     pl: "Metalurgia",
@@ -405,6 +444,7 @@ const industryLabels = {
     uk: "Металургія",
     es: "Metalurgia",
     fr: "Métallurgie",
+    zh: "金属加工与冶金",
   },
   Tekstylia: {
     pl: "Tekstylia",
@@ -413,6 +453,7 @@ const industryLabels = {
     uk: "Текстиль",
     es: "Textiles",
     fr: "Textiles",
+    zh: "纺织与服装",
   },
   "Tworzywa sztuczne": {
     pl: "Tworzywa sztuczne",
@@ -421,6 +462,7 @@ const industryLabels = {
     uk: "Пластмаси",
     es: "Plásticos",
     fr: "Plastiques",
+    zh: "塑料加工与注塑",
   },
   "Utrzymanie ruchu": {
     pl: "Utrzymanie ruchu",
@@ -429,6 +471,7 @@ const industryLabels = {
     uk: "Технічне обслуговування виробництва",
     es: "Mantenimiento industrial",
     fr: "Maintenance industrielle",
+    zh: "工业设备维护",
   },
   Żywność: {
     pl: "Żywność",
@@ -437,6 +480,7 @@ const industryLabels = {
     uk: "Харчова промисловість",
     es: "Industria alimentaria",
     fr: "Industrie agroalimentaire",
+    zh: "食品加工",
   },
 } satisfies LabelRegistry<CapacityRequestIndustryValue>;
 

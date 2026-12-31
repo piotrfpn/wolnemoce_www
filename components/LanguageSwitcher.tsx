@@ -18,6 +18,7 @@ const localeLabels: Record<Locale, string> = {
   uk: "UA",
   es: "ES",
   fr: "FR",
+  zh: "中文",
 };
 
 type LanguageSwitcherProps = {

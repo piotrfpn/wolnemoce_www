@@ -33,6 +33,7 @@ const intlLocales: Record<Locale, string> = {
   uk: "uk-UA",
   es: "es-ES",
   fr: "fr-FR",
+  zh: "zh-CN",
 };
 
 const openGraphLocales: Record<Locale, string> = {
@@ -42,6 +43,7 @@ const openGraphLocales: Record<Locale, string> = {
   uk: "uk_UA",
   es: "es_ES",
   fr: "fr_FR",
+  zh: "zh_CN",
 };
 
 function formatTemplate(template: string, values: TemplateValues) {

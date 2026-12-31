@@ -16,6 +16,7 @@ const openGraphLocales: Record<Locale, string> = {
   uk: "uk_UA",
   es: "es_ES",
   fr: "fr_FR",
+  zh: "zh_CN",
 };
 
 export function getSiteUrl() {
