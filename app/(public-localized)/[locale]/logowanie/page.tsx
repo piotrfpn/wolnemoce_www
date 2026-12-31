@@ -5,14 +5,14 @@ import { isSupportedLocale, prefixedLocales } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 
 type LocaleLoginPageProps = {
-  params: {
+  params: Promise<{
     locale: string;
-  };
-  searchParams?: {
+  }>;
+  searchParams?: Promise<{
     error?: string;
     next?: string;
     return_to?: string;
-  };
+  }>;
 };
 
 function getLocale(locale: string) {
@@ -27,7 +27,8 @@ export function generateStaticParams() {
   return prefixedLocales.map((locale) => ({ locale }));
 }
 
-export function generateMetadata({ params }: LocaleLoginPageProps): Metadata {
+export async function generateMetadata({ params: paramsPromise }: LocaleLoginPageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   const locale = getLocale(params.locale);
   const dictionary = getDictionary(locale);
 
@@ -37,10 +38,12 @@ export function generateMetadata({ params }: LocaleLoginPageProps): Metadata {
   };
 }
 
-export default function LocaleLoginPage({
-  params,
-  searchParams,
+export default async function LocaleLoginPage({
+  params: paramsPromise,
+  searchParams: searchParamsPromise,
 }: LocaleLoginPageProps) {
+  const params = await paramsPromise;
+  const searchParams = await searchParamsPromise;
   const locale = getLocale(params.locale);
   const redirectParamName =
     searchParams?.next !== undefined ? "next" : "return_to";

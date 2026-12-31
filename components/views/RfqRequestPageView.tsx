@@ -11,7 +11,7 @@ async function getActiveOffer(slug?: string) {
     return null;
   }
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from("offers")
     .select(

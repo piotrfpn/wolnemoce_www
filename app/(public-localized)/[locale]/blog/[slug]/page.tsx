@@ -6,17 +6,18 @@ import BlogDetailView, {
 import { isSupportedLocale } from "@/lib/i18n/config";
 
 type LocalizedBlogArticlePageProps = {
-  params: {
+  params: Promise<{
     locale: string;
     slug: string;
-  };
+  }>;
 };
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({
-  params,
+export async function generateMetadata({
+  params: paramsPromise,
 }: LocalizedBlogArticlePageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   if (!isSupportedLocale(params.locale)) {
     notFound();
   }
@@ -27,9 +28,10 @@ export function generateMetadata({
   });
 }
 
-export default function LocalizedBlogArticlePage({
-  params,
+export default async function LocalizedBlogArticlePage({
+  params: paramsPromise,
 }: LocalizedBlogArticlePageProps) {
+  const params = await paramsPromise;
   if (!isSupportedLocale(params.locale)) {
     notFound();
   }

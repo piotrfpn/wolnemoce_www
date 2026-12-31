@@ -143,7 +143,7 @@ export const metadata: Metadata = {
 };
 
 export default async function PanelMyCapacityRequestsPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

@@ -10,13 +10,14 @@ export const metadata: Metadata = {
 };
 
 type RegisterPageProps = {
-  searchParams?: {
+  searchParams?: Promise<{
     next?: string;
     return_to?: string;
-  };
+  }>;
 };
 
-export default function RegisterPage({ searchParams }: RegisterPageProps) {
+export default async function RegisterPage({ searchParams: searchParamsPromise }: RegisterPageProps) {
+  const searchParams = await searchParamsPromise;
   const redirectParamName =
     searchParams?.next !== undefined ? "next" : "return_to";
 

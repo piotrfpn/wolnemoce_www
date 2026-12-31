@@ -91,7 +91,7 @@ export async function submitContactMessage(
     return { error: "Wiadomość może mieć maksymalnie 3000 znaków." };
   }
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { error } = await supabase.from("contact_messages").insert({
     name,
     email,

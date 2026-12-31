@@ -8,9 +8,9 @@ import { updateBlogPost } from "../../actions";
 import BlogPostFormClient from "../../BlogPostFormClient";
 
 type EditBlogPostPageProps = {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 };
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 async function requireAdmin() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -42,8 +42,9 @@ async function requireAdmin() {
 }
 
 export default async function EditBlogPostPage({
-  params,
+  params: paramsPromise,
 }: EditBlogPostPageProps) {
+  const params = await paramsPromise;
   const supabase = await requireAdmin();
   const { data: post, error } = await supabase
     .from("blog_posts")

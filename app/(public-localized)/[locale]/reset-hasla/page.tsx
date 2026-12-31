@@ -5,13 +5,13 @@ import { isSupportedLocale, prefixedLocales } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 
 type LocaleResetPasswordPageProps = {
-  params: {
+  params: Promise<{
     locale: string;
-  };
-  searchParams?: {
+  }>;
+  searchParams?: Promise<{
     next?: string;
     return_to?: string;
-  };
+  }>;
 };
 
 function getLocale(locale: string) {
@@ -26,9 +26,10 @@ export function generateStaticParams() {
   return prefixedLocales.map((locale) => ({ locale }));
 }
 
-export function generateMetadata({
-  params,
-}: LocaleResetPasswordPageProps): Metadata {
+export async function generateMetadata({
+  params: paramsPromise,
+}: LocaleResetPasswordPageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   const locale = getLocale(params.locale);
   const dictionary = getDictionary(locale);
 
@@ -42,10 +43,12 @@ export function generateMetadata({
   };
 }
 
-export default function LocaleResetPasswordPage({
-  params,
-  searchParams,
+export default async function LocaleResetPasswordPage({
+  params: paramsPromise,
+  searchParams: searchParamsPromise,
 }: LocaleResetPasswordPageProps) {
+  const params = await paramsPromise;
+  const searchParams = await searchParamsPromise;
   const locale = getLocale(params.locale);
   const redirectParamName =
     searchParams?.next !== undefined ? "next" : "return_to";

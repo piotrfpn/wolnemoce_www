@@ -6,14 +6,15 @@ import { getDictionary } from "@/lib/i18n/getDictionary";
 import { createPageMetadata } from "@/lib/seo";
 
 type LocaleBlogPageProps = {
-  params: {
+  params: Promise<{
     locale: string;
-  };
+  }>;
 };
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({ params }: LocaleBlogPageProps): Metadata {
+export async function generateMetadata({ params: paramsPromise }: LocaleBlogPageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   if (!isSupportedLocale(params.locale)) {
     notFound();
   }
@@ -28,7 +29,8 @@ export function generateMetadata({ params }: LocaleBlogPageProps): Metadata {
   });
 }
 
-export default function LocalizedBlogPage({ params }: LocaleBlogPageProps) {
+export default async function LocalizedBlogPage({ params: paramsPromise }: LocaleBlogPageProps) {
+  const params = await paramsPromise;
   if (!isSupportedLocale(params.locale)) {
     notFound();
   }

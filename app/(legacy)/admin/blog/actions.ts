@@ -39,7 +39,7 @@ type BlogPostPayload = {
 };
 
 async function requireAdmin() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -161,7 +161,7 @@ function safeFileName(fileName: string) {
 }
 
 async function uploadBlogImage(
-  supabase: ReturnType<typeof createClient>,
+  supabase: Awaited<ReturnType<typeof createClient>>,
   path: string,
   file: File
 ) {

@@ -6,7 +6,7 @@ import {
 import type { createClient } from "@/lib/supabase/server";
 import type { PendingServiceRequest } from "./PendingServicesClient";
 
-type SupabaseServerClient = ReturnType<typeof createClient>;
+type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
 
 export type ServiceRequestRecord = {
   id: string;

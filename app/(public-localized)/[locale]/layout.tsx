@@ -57,15 +57,16 @@ export const metadata: Metadata = {
 
 type LocaleRootLayoutProps = {
   children: React.ReactNode;
-  params: {
+  params: Promise<{
     locale: string;
-  };
+  }>;
 };
 
-export default function LocaleRootLayout({
+export default async function LocaleRootLayout({
   children,
-  params,
+  params: paramsPromise,
 }: LocaleRootLayoutProps) {
+  const params = await paramsPromise;
   const locale = isSupportedLocale(params.locale)
     ? params.locale
     : defaultLocale;

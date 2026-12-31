@@ -96,7 +96,7 @@ function getInitials(name: string | null) {
 }
 
 async function getCompanyBySlug(slug: string) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from("public_companies")
     .select(
@@ -114,7 +114,7 @@ async function getCompanyBySlug(slug: string) {
 }
 
 async function getCompanyActiveOffers(companyId: string, company: PublicCompany) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase
     .from("offers")
     .select(
@@ -131,7 +131,7 @@ async function getCompanyActiveOffers(companyId: string, company: PublicCompany)
 }
 
 async function getPublicCompanyCertificates(companyId: string) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase
     .from("company_certificates")
     .select(
@@ -146,7 +146,7 @@ async function getPublicCompanyCertificates(companyId: string) {
 }
 
 async function getCompanyPublishedProjects(companyId: string) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase
     .from("company_projects")
     .select(
@@ -220,7 +220,12 @@ function getCertificateStatus(
   };
 }
 
-function getCertificateDownloadUrl(certificate: PublicCompanyCertificate) {
+type ServerSupabaseClient = Awaited<ReturnType<typeof createClient>>;
+
+function getCertificateDownloadUrl(
+  certificate: PublicCompanyCertificate,
+  supabase: ServerSupabaseClient
+) {
   if (
     certificate.file_bucket !== publicCertificatesBucket ||
     !certificate.file_path
@@ -228,7 +233,6 @@ function getCertificateDownloadUrl(certificate: PublicCompanyCertificate) {
     return null;
   }
 
-  const supabase = createClient();
   const { data } = supabase.storage
     .from(publicCertificatesBucket)
     .getPublicUrl(certificate.file_path);
@@ -330,10 +334,11 @@ export default async function CompanyDetailView({
     notFound();
   }
 
-  const [activeOffers, certificates, projects] = await Promise.all([
+  const [activeOffers, certificates, projects, supabase] = await Promise.all([
     getCompanyActiveOffers(company.id, company),
     getPublicCompanyCertificates(company.id),
     getCompanyPublishedProjects(company.id),
+    createClient(),
   ]);
   const location = [company.location_city, company.location_voivodeship]
     .filter(Boolean)
@@ -707,7 +712,7 @@ export default async function CompanyDetailView({
                       certificate.expires_at,
                       locale
                     );
-                    const downloadUrl = getCertificateDownloadUrl(certificate);
+                    const downloadUrl = getCertificateDownloadUrl(certificate, supabase);
                     const status = getCertificateStatus(certificate.verification_status, t);
 
                     return (

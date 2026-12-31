@@ -10,14 +10,15 @@ export const metadata: Metadata = {
 };
 
 type RfqRequestPageProps = {
-  searchParams?: {
+  searchParams?: Promise<{
     oferta?: string | string[];
-  };
+  }>;
 };
 
-export default function RfqRequestPage({
-  searchParams,
+export default async function RfqRequestPage({
+  searchParams: searchParamsPromise,
 }: RfqRequestPageProps) {
+  const searchParams = await searchParamsPromise;
   return (
     <>
       <Navbar locale="pl" />

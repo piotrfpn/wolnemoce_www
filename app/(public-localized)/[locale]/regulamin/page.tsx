@@ -6,9 +6,9 @@ import { getDictionary } from "@/lib/i18n/getDictionary";
 import { createPageMetadata } from "@/lib/seo";
 
 type LocaleLegalPageProps = {
-  params: {
+  params: Promise<{
     locale: string;
-  };
+  }>;
 };
 
 function getLocale(locale: string) {
@@ -23,7 +23,8 @@ export function generateStaticParams() {
   return prefixedLocales.map((locale) => ({ locale }));
 }
 
-export function generateMetadata({ params }: LocaleLegalPageProps): Metadata {
+export async function generateMetadata({ params: paramsPromise }: LocaleLegalPageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   const locale = getLocale(params.locale);
   const dictionary = getDictionary(locale);
 
@@ -35,7 +36,8 @@ export function generateMetadata({ params }: LocaleLegalPageProps): Metadata {
   });
 }
 
-export default function LocaleTermsPage({ params }: LocaleLegalPageProps) {
+export default async function LocaleTermsPage({ params: paramsPromise }: LocaleLegalPageProps) {
+  const params = await paramsPromise;
   const locale = getLocale(params.locale);
 
   return <TermsDocumentView locale={locale} />;

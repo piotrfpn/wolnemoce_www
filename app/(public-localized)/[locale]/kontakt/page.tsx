@@ -9,17 +9,18 @@ import { getDictionary } from "@/lib/i18n/getDictionary";
 import { createPageMetadata } from "@/lib/seo";
 
 type LocaleContactPageProps = {
-  params: {
+  params: Promise<{
     locale: string;
-  };
-  searchParams?: Record<string, string | string[] | undefined>;
+  }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
 export function generateStaticParams() {
   return prefixedLocales.map((locale) => ({ locale }));
 }
 
-export function generateMetadata({ params }: LocaleContactPageProps): Metadata {
+export async function generateMetadata({ params: paramsPromise }: LocaleContactPageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   if (!isSupportedLocale(params.locale)) {
     notFound();
   }
@@ -34,10 +35,12 @@ export function generateMetadata({ params }: LocaleContactPageProps): Metadata {
   });
 }
 
-export default function LocalizedContactPage({
-  params,
-  searchParams,
+export default async function LocalizedContactPage({
+  params: paramsPromise,
+  searchParams: searchParamsPromise,
 }: LocaleContactPageProps) {
+  const params = await paramsPromise;
+  const searchParams = await searchParamsPromise;
   if (!isSupportedLocale(params.locale)) {
     notFound();
   }

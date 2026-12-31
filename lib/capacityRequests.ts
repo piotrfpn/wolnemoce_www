@@ -187,7 +187,7 @@ export function getCapacityRequestStatusClass(status: string | null) {
 }
 
 export async function getPublicCapacityRequests(filters: CapacityRequestFilters = {}) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const searchTerm = sanitizeSearchTerm(filters.q ?? "");
   let query = supabase
     .from("capacity_requests")
@@ -223,7 +223,7 @@ export async function getPublicCapacityRequests(filters: CapacityRequestFilters 
 }
 
 export async function getPublicCapacityRequestBySlug(slug: string) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from("capacity_requests")
     .select(PUBLIC_CAPACITY_REQUEST_SELECT)
@@ -240,7 +240,7 @@ export async function getPublicCapacityRequestBySlug(slug: string) {
 }
 
 export async function getSimilarCapacityRequests(request: PublicCapacityRequest) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from("capacity_requests")
     .select(PUBLIC_CAPACITY_REQUEST_SELECT)

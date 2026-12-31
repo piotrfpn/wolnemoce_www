@@ -49,7 +49,7 @@ function getInterestLabel(count: number, locale: string, labels: InterestPluralL
 export const dynamic = "force-dynamic";
 
 export default async function PanelPage() {
-  const locale = getPanelLocale();
+  const locale = await getPanelLocale();
   const dictionary = getDictionary(locale);
   const t = dictionary.panel.dashboard;
   const tc = dictionary.panel.common;
@@ -131,7 +131,7 @@ export default async function PanelPage() {
     },
   ] as const;
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

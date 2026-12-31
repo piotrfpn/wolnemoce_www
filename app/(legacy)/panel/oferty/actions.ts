@@ -25,7 +25,7 @@ export type DeleteOfferImageMetadataResult =
 async function persistOfferImageMetadata(
   input: SaveOfferImageMetadataInput
 ): Promise<SaveOfferImageMetadataResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
     error: authError,
@@ -155,7 +155,7 @@ export async function saveOfferImageMetadataAction(
 async function persistDeleteOfferImageMetadata(
   input: DeleteOfferImageMetadataInput
 ): Promise<DeleteOfferImageMetadataResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
     error: authError,
@@ -260,7 +260,7 @@ export type DeleteOfferWithImagesResult =
 async function persistDeleteOfferWithImages(
   input: DeleteOfferWithImagesInput
 ): Promise<DeleteOfferWithImagesResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
     error: authError,

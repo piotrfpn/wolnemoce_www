@@ -12,9 +12,10 @@ export const metadata: Metadata = createPageMetadata({
 });
 
 type ContactPageProps = {
-  searchParams?: Record<string, string | string[] | undefined>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default function ContactPage({ searchParams }: ContactPageProps) {
+export default async function ContactPage({ searchParams: searchParamsPromise }: ContactPageProps) {
+  const searchParams = await searchParamsPromise;
   return <ContactView searchParams={searchParams} locale="pl" />;
 }

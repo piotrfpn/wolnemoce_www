@@ -25,7 +25,8 @@ function copySafeResponseHeaders(source: NextResponse, target: NextResponse) {
       normalizedKey === "content-length" ||
       normalizedKey === "content-encoding" ||
       normalizedKey === "transfer-encoding" ||
-      normalizedKey === "connection"
+      normalizedKey === "connection" ||
+      normalizedKey.startsWith("x-middleware-")
     ) {
       return;
     }

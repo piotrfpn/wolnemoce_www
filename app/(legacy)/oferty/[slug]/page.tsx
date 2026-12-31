@@ -4,19 +4,21 @@ import OfferDetailView, {
 } from "@/components/views/OfferDetailView";
 
 type OfferDetailsPageProps = {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 };
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({
-  params,
+export async function generateMetadata({
+  params: paramsPromise,
 }: OfferDetailsPageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   return generateOfferDetailMetadata({ slug: params.slug, locale: "pl" });
 }
 
-export default function OfferDetailsPage({ params }: OfferDetailsPageProps) {
+export default async function OfferDetailsPage({ params: paramsPromise }: OfferDetailsPageProps) {
+  const params = await paramsPromise;
   return <OfferDetailView slug={params.slug} locale="pl" />;
 }

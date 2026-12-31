@@ -17,12 +17,13 @@ export function generateMetadata(): Metadata {
 }
 
 type CapacityRequestsPageProps = {
-  searchParams?: Record<string, string | string[] | undefined>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default function CapacityRequestsPage({
-  searchParams,
+export default async function CapacityRequestsPage({
+  searchParams: searchParamsPromise,
 }: CapacityRequestsPageProps) {
+  const searchParams = await searchParamsPromise;
   return (
     <CapacityRequestsListView
       locale="pl"

@@ -60,7 +60,7 @@ const formatDate = (dateString: string, loc: string) => {
 };
 
 export default async function MyInterestsPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -77,7 +77,7 @@ export default async function MyInterestsPage() {
 
   const interests = (interestsData ?? []) as MyCapacityRequestInterest[];
   const now = new Date();
-  const locale = getPanelLocale();
+  const locale = await getPanelLocale();
   const dict = getDictionary(locale);
   const t = dict.panel.myInterests;
 

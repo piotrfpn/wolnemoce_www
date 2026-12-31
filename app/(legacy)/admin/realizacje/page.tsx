@@ -16,7 +16,7 @@ import {
 } from "./types";
 
 type AdminProjectsPageProps = {
-  searchParams: Record<string, string | string[] | undefined>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 export const metadata: Metadata = {
@@ -30,7 +30,7 @@ const allowedStatuses = new Set<CompanyProjectStatus | "all">([
 ]);
 
 function getSingleParam(
-  searchParams: AdminProjectsPageProps["searchParams"],
+  searchParams: Awaited<AdminProjectsPageProps["searchParams"]>,
   key: string
 ) {
   const value = searchParams[key];
@@ -80,8 +80,9 @@ function buildProjectSearchFilter(q: string, companyIds: string[]) {
 }
 
 export default async function AdminProjectsPage({
-  searchParams,
+  searchParams: searchParamsPromise,
 }: AdminProjectsPageProps) {
+  const searchParams = await searchParamsPromise;
   const { adminClient } = await requireCompanyProjectsAdminPage();
   const qRaw = getSingleParam(searchParams, "q");
   const q = sanitizeSearchTerm(qRaw);

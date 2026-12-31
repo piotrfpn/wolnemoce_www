@@ -14,9 +14,9 @@ import {
 } from "../types";
 
 type AdminProjectDetailsPageProps = {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 };
 
 export const metadata: Metadata = {
@@ -43,8 +43,9 @@ function formatTags(values: string[]) {
 }
 
 export default async function AdminProjectDetailsPage({
-  params,
+  params: paramsPromise,
 }: AdminProjectDetailsPageProps) {
+  const params = await paramsPromise;
   const { adminClient } = await requireCompanyProjectsAdminPage();
   const { data, error } = await adminClient
     .from("company_projects")

@@ -42,7 +42,7 @@ function getInitials(name: string | null) {
 }
 
 async function getPublicOfferBySlug(slug: string) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from("offers")
     .select(
@@ -60,7 +60,7 @@ async function getPublicOfferBySlug(slug: string) {
 }
 
 async function getSimilarOffers(offer: PublicOffer) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const sameBranchQuery = supabase
     .from("offers")
     .select(
@@ -99,7 +99,7 @@ async function getSimilarOffers(offer: PublicOffer) {
 }
 
 async function getPublicOfferImages(offerId: string): Promise<OfferImage[]> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from("offer_images")
     .select("id, path, alt, sort_order, created_at")

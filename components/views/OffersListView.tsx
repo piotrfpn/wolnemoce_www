@@ -112,7 +112,7 @@ async function getCompanyIdsByName(query: string) {
     return [];
   }
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase
     .from("public_companies")
     .select("id")
@@ -123,7 +123,7 @@ async function getCompanyIdsByName(query: string) {
 }
 
 async function getFilterCities(country?: string) {
-  const supabase = createClient();
+  const supabase = await createClient();
   let query = supabase
     .from("offers")
     .select("companies:public_companies!inner(location_city)")
@@ -158,7 +158,7 @@ async function getFilterCities(country?: string) {
 async function getPublicOffers(
   filters: ReturnType<typeof getFilterState>
 ): Promise<PublicOffer[]> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const searchTerm = sanitizeSearchTerm(filters.q);
   const companyIds = await getCompanyIdsByName(searchTerm);
 

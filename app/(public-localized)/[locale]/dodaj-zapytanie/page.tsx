@@ -9,9 +9,9 @@ import {
 import { getDictionary } from "@/lib/i18n/getDictionary";
 
 type LocaleAddCapacityRequestPageProps = {
-  params: {
+  params: Promise<{
     locale: string;
-  };
+  }>;
 };
 
 export const dynamic = "force-dynamic";
@@ -24,9 +24,10 @@ function getLocale(locale: string): Locale {
   return locale;
 }
 
-export function generateMetadata({
-  params,
-}: LocaleAddCapacityRequestPageProps): Metadata {
+export async function generateMetadata({
+  params: paramsPromise,
+}: LocaleAddCapacityRequestPageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   const locale = getLocale(params.locale);
   const dictionary = getDictionary(locale);
 
@@ -36,9 +37,10 @@ export function generateMetadata({
   };
 }
 
-export default function LocaleAddCapacityRequestPage({
-  params,
+export default async function LocaleAddCapacityRequestPage({
+  params: paramsPromise,
 }: LocaleAddCapacityRequestPageProps) {
+  const params = await paramsPromise;
   const locale = getLocale(params.locale);
 
   return (

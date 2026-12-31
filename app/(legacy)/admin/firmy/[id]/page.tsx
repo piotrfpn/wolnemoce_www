@@ -36,11 +36,12 @@ function getPkdCodes(value: PkdCodesValue) {
 }
 
 export default async function AdminCompanyDetailsPage({
-  params,
+  params: paramsPromise,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  const supabase = createClient();
+  const params = await paramsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

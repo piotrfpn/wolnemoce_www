@@ -14,7 +14,7 @@ function isActiveFeatured(offer: PublicOffer) {
 }
 
 async function getHomepageOffers() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const now = new Date().toISOString();
 
   // Try to fetch featured offers first

@@ -1,7 +1,7 @@
 "use client";
 
-import { type ReactNode, useRef, useState, useTransition } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { type ReactNode, useActionState, useRef, useState, useTransition } from "react";
+import { useFormStatus } from "react-dom";
 import {
   uploadBlogContentImage,
   type BlogPostFormState,
@@ -84,7 +84,7 @@ export default function BlogPostFormClient({
   post,
   featuredImageUrl,
 }: BlogPostFormClientProps) {
-  const [state, formAction] = useFormState(action, initialState);
+  const [state, formAction] = useActionState(action, initialState);
   const contentTextareaRef = useRef<HTMLTextAreaElement>(null);
   const contentImageInputRef = useRef<HTMLInputElement>(null);
   const [contentImageAlt, setContentImageAlt] = useState("");

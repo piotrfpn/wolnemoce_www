@@ -50,7 +50,7 @@ export async function submitCapacityRequestInterest(
   returnTo: string
 ): Promise<CapacityRequestInterestResult> {
   const safeReturnTo = returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/zapytania";
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

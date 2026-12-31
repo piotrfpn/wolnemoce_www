@@ -20,7 +20,7 @@ function normalizeOptionalEmail(value: FormDataEntryValue | null) {
 
 export async function updateAccountDetails(formData: FormData) {
   try {
-    const supabase = createClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();

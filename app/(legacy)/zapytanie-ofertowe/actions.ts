@@ -124,7 +124,7 @@ async function saveAttachments(params: {
   companyId: string;
   offerId: string;
 }) {
-  const supabase = createClient();
+  const supabase = await createClient();
   let hasUploadError = false;
   let savedAttachmentCount = 0;
 
@@ -233,7 +233,7 @@ export async function submitInquiry(
   }
 
   const offerId = getValue(formData, "offer_id");
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

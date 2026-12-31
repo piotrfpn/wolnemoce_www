@@ -27,9 +27,10 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 type CompaniesPageProps = {
-  searchParams?: Record<string, string | string[] | undefined>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default function CompaniesPage({ searchParams }: CompaniesPageProps) {
+export default async function CompaniesPage({ searchParams: searchParamsPromise }: CompaniesPageProps) {
+  const searchParams = await searchParamsPromise;
   return <CompaniesListView locale="pl" searchParams={searchParams} />;
 }

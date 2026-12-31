@@ -1,6 +1,6 @@
 import "server-only";
 
-import nodemailer from "nodemailer";
+import nodemailer, { type SendMailOptions } from "nodemailer";
 
 export type SmtpSkippedReason =
   | "disabled"
@@ -217,7 +217,7 @@ export async function sendSmtpEmail(
     socketTimeout: 20000,
   });
 
-  const mailOptions: nodemailer.SendMailOptions = {
+  const mailOptions: SendMailOptions = {
     from: {
       name: trimmedFromName,
       address: trimmedFromEmail,

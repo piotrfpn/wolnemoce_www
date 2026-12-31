@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 type AdminServiceRequestsPageProps = {
-  searchParams?: Record<string, string | string[] | undefined>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
 const statusFilters = [
@@ -34,7 +34,7 @@ const handledFilters = [
 ];
 
 function getSingleParam(
-  searchParams: AdminServiceRequestsPageProps["searchParams"],
+  searchParams: Awaited<AdminServiceRequestsPageProps["searchParams"]>,
   key: string
 ) {
   const value = searchParams?.[key];
@@ -59,7 +59,7 @@ function buildServiceRequestsHref(params: { status?: string; handled?: string })
 }
 
 async function requireAdmin() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -82,8 +82,9 @@ async function requireAdmin() {
 }
 
 export default async function AdminServiceRequestsPage({
-  searchParams,
+  searchParams: searchParamsPromise,
 }: AdminServiceRequestsPageProps) {
+  const searchParams = await searchParamsPromise;
   const supabase = await requireAdmin();
   const requestedStatus = getSingleParam(searchParams, "status");
   const requestedHandled = getSingleParam(searchParams, "handled");

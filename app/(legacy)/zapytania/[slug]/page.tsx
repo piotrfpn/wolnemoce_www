@@ -4,25 +4,27 @@ import CapacityRequestDetailView, {
 } from "@/components/views/CapacityRequestDetailView";
 
 type CapacityRequestDetailsPageProps = {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 };
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({
-  params,
+export async function generateMetadata({
+  params: paramsPromise,
 }: CapacityRequestDetailsPageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   return generateCapacityRequestMetadata({
     slug: params.slug,
     locale: "pl",
   });
 }
 
-export default function CapacityRequestDetailsPage({
-  params,
+export default async function CapacityRequestDetailsPage({
+  params: paramsPromise,
 }: CapacityRequestDetailsPageProps) {
+  const params = await paramsPromise;
   return (
     <CapacityRequestDetailView
       slug={params.slug}

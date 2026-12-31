@@ -6,17 +6,18 @@ import CompanyDetailView, {
 import { isSupportedLocale } from "@/lib/i18n/config";
 
 type LocalizedCompanyProfilePageProps = {
-  params: {
+  params: Promise<{
     locale: string;
     slug: string;
-  };
+  }>;
 };
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({
-  params,
+export async function generateMetadata({
+  params: paramsPromise,
 }: LocalizedCompanyProfilePageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   if (!isSupportedLocale(params.locale)) {
     notFound();
   }
@@ -27,9 +28,10 @@ export function generateMetadata({
   });
 }
 
-export default function LocalizedCompanyProfilePage({
-  params,
+export default async function LocalizedCompanyProfilePage({
+  params: paramsPromise,
 }: LocalizedCompanyProfilePageProps) {
+  const params = await paramsPromise;
   if (!isSupportedLocale(params.locale)) {
     notFound();
   }

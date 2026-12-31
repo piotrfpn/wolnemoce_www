@@ -15,7 +15,7 @@ export const emptyRfqBuyerData: RfqBuyerData = {
 };
 
 export async function getInitialRfqBuyerData(): Promise<RfqBuyerData> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

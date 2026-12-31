@@ -14,15 +14,16 @@ export const metadata: Metadata = {
 };
 
 type ResetPasswordPageProps = {
-  searchParams?: {
+  searchParams?: Promise<{
     next?: string;
     return_to?: string;
-  };
+  }>;
 };
 
-export default function ResetPasswordPage({
-  searchParams,
+export default async function ResetPasswordPage({
+  searchParams: searchParamsPromise,
 }: ResetPasswordPageProps) {
+  const searchParams = await searchParamsPromise;
   const redirectParamName =
     searchParams?.next !== undefined ? "next" : "return_to";
 

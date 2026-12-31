@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function ChangePasswordPage() {
-  const locale = getPanelLocale();
+export default async function ChangePasswordPage() {
+  const locale = await getPanelLocale();
   const dictionary = getDictionary(locale);
   const t = dictionary.panel.settings;
   const tc = dictionary.panel.common;

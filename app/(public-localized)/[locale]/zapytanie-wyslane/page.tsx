@@ -6,14 +6,15 @@ import { isSupportedLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 
 type LocalizedRfqSentPageProps = {
-  params: {
+  params: Promise<{
     locale: string;
-  };
+  }>;
 };
 
-export function generateMetadata({
-  params,
-}: LocalizedRfqSentPageProps): Metadata {
+export async function generateMetadata({
+  params: paramsPromise,
+}: LocalizedRfqSentPageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   if (!isSupportedLocale(params.locale)) {
     notFound();
   }
@@ -30,9 +31,10 @@ export function generateMetadata({
   };
 }
 
-export default function LocalizedRfqSentPage({
-  params,
+export default async function LocalizedRfqSentPage({
+  params: paramsPromise,
 }: LocalizedRfqSentPageProps) {
+  const params = await paramsPromise;
   if (!isSupportedLocale(params.locale)) {
     notFound();
   }

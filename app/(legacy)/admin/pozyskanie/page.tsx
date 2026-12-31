@@ -27,15 +27,16 @@ function formatDate(dateString: string | null) {
 }
 
 export default async function AdminUtmPage({
-  searchParams,
+  searchParams: searchParamsPromise,
 }: {
-  searchParams?: {
+  searchParams?: Promise<{
     source?: string;
     campaign?: string;
     onlyUtm?: string;
-  };
+  }>;
 }) {
-  const supabase = createClient();
+  const searchParams = await searchParamsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

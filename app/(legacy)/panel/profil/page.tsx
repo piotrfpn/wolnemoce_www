@@ -19,9 +19,9 @@ const OWNER_CERTIFICATE_SELECT =
   "id, company_id, name, issuer, certificate_number, issued_at, expires_at, visibility, verification_status, file_bucket, file_path, file_name, mime_type, size_bytes, verified_at, created_at, updated_at";
 
 type CompanyProfilePageProps = {
-  searchParams?: {
+  searchParams?: Promise<{
     next?: string | string[];
-  };
+  }>;
 };
 
 export const metadata: Metadata = {
@@ -32,9 +32,10 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function CompanyProfilePage({
-  searchParams,
+  searchParams: searchParamsPromise,
 }: CompanyProfilePageProps) {
-  const locale = getPanelLocale();
+  const searchParams = await searchParamsPromise;
+  const locale = await getPanelLocale();
   const dictionary = getDictionary(locale);
   const t = dictionary.panel.profile;
   const tc = dictionary.panel.common;
@@ -43,7 +44,7 @@ export default async function CompanyProfilePage({
     : searchParams?.next;
   const safeNextPath = getSafeNextPath(rawNext, "");
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

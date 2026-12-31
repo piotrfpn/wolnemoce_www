@@ -6,17 +6,18 @@ import CapacityRequestDetailView, {
 import { isSupportedLocale } from "@/lib/i18n/config";
 
 type LocalizedCapacityRequestDetailsPageProps = {
-  params: {
+  params: Promise<{
     locale: string;
     slug: string;
-  };
+  }>;
 };
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({
-  params,
+export async function generateMetadata({
+  params: paramsPromise,
 }: LocalizedCapacityRequestDetailsPageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   if (!isSupportedLocale(params.locale)) {
     notFound();
   }
@@ -27,9 +28,10 @@ export function generateMetadata({
   });
 }
 
-export default function LocalizedCapacityRequestDetailsPage({
-  params,
+export default async function LocalizedCapacityRequestDetailsPage({
+  params: paramsPromise,
 }: LocalizedCapacityRequestDetailsPageProps) {
+  const params = await paramsPromise;
   if (!isSupportedLocale(params.locale)) {
     notFound();
   }

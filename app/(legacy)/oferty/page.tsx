@@ -14,9 +14,10 @@ export const metadata: Metadata = createPageMetadata({
 });
 
 type OffersPageProps = {
-  searchParams?: Record<string, string | string[] | undefined>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default function OffersPage({ searchParams }: OffersPageProps) {
+export default async function OffersPage({ searchParams: searchParamsPromise }: OffersPageProps) {
+  const searchParams = await searchParamsPromise;
   return <OffersListView searchParams={searchParams} locale="pl" />;
 }

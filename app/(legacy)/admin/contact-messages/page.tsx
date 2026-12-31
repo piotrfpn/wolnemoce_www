@@ -27,7 +27,7 @@ type ContactMessage = {
 };
 
 type AdminContactMessagesPageProps = {
-  searchParams?: Record<string, string | string[] | undefined>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
 const statusLabels: Record<string, string> = {
@@ -59,7 +59,7 @@ function formatDate(value: string | null) {
 }
 
 function getSingleParam(
-  searchParams: AdminContactMessagesPageProps["searchParams"],
+  searchParams: Awaited<AdminContactMessagesPageProps["searchParams"]>,
   key: string
 ) {
   const value = searchParams?.[key];
@@ -98,7 +98,7 @@ const sortOptions = [
 ];
 
 async function requireAdmin() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -121,8 +121,9 @@ async function requireAdmin() {
 }
 
 export default async function AdminContactMessagesPage({
-  searchParams,
+  searchParams: searchParamsPromise,
 }: AdminContactMessagesPageProps) {
+  const searchParams = await searchParamsPromise;
   const supabase = await requireAdmin();
   const requestedStatus = getSingleParam(searchParams, "status");
   const requestedSort = getSingleParam(searchParams, "sort");

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AccountSettingsPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -33,7 +33,7 @@ export default async function AccountSettingsPage() {
     .eq("id", user.id)
     .maybeSingle();
 
-  const locale = getPanelLocale();
+  const locale = await getPanelLocale();
   const dictionary = getDictionary(locale);
   const t = dictionary.panel.settings;
   const tc = dictionary.panel.common;

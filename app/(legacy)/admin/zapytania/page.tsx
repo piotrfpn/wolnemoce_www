@@ -139,7 +139,7 @@ function AdminCapacityRequestInterests({
 }
 
 async function requireAdmin() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -190,10 +190,11 @@ function getStatusFilter(
 }
 
 export default async function AdminCapacityRequestsPage({
-  searchParams,
+  searchParams: searchParamsPromise,
 }: {
-  searchParams?: { [key: string]: string | string[] | undefined };
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const searchParams = await searchParamsPromise;
   const { admin, supabase } = await requireAdmin();
   const statusFilter = getStatusFilter(searchParams?.status);
   const now = new Date();

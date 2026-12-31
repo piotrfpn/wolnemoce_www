@@ -10,14 +10,15 @@ export const metadata: Metadata = {
 };
 
 type LoginPageProps = {
-  searchParams?: {
+  searchParams?: Promise<{
     error?: string;
     next?: string;
     return_to?: string;
-  };
+  }>;
 };
 
-export default function LoginPage({ searchParams }: LoginPageProps) {
+export default async function LoginPage({ searchParams: searchParamsPromise }: LoginPageProps) {
+  const searchParams = await searchParamsPromise;
   const redirectParamName =
     searchParams?.next !== undefined ? "next" : "return_to";
 

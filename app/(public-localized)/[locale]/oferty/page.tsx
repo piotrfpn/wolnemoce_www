@@ -6,15 +6,16 @@ import { getDictionary } from "@/lib/i18n/getDictionary";
 import { createPageMetadata } from "@/lib/seo";
 
 type LocaleOffersPageProps = {
-  params: {
+  params: Promise<{
     locale: string;
-  };
-  searchParams?: Record<string, string | string[] | undefined>;
+  }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({ params }: LocaleOffersPageProps): Metadata {
+export async function generateMetadata({ params: paramsPromise }: LocaleOffersPageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   if (!isSupportedLocale(params.locale)) {
     notFound();
   }
@@ -29,10 +30,12 @@ export function generateMetadata({ params }: LocaleOffersPageProps): Metadata {
   });
 }
 
-export default function LocalizedOffersPage({
-  params,
-  searchParams,
+export default async function LocalizedOffersPage({
+  params: paramsPromise,
+  searchParams: searchParamsPromise,
 }: LocaleOffersPageProps) {
+  const params = await paramsPromise;
+  const searchParams = await searchParamsPromise;
   if (!isSupportedLocale(params.locale)) {
     notFound();
   }

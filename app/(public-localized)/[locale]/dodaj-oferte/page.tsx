@@ -10,16 +10,17 @@ import { getDictionary } from "@/lib/i18n/getDictionary";
 import { createClient } from "@/lib/supabase/server";
 
 type LocaleAddOfferPageProps = {
-  params: {
+  params: Promise<{
     locale: string;
-  };
+  }>;
 };
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({
-  params,
-}: LocaleAddOfferPageProps): Metadata {
+export async function generateMetadata({
+  params: paramsPromise,
+}: LocaleAddOfferPageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   if (!isSupportedLocale(params.locale)) {
     notFound();
   }
@@ -41,13 +42,14 @@ export function generateMetadata({
 }
 
 export default async function LocalizedAddOfferPage({
-  params,
+  params: paramsPromise,
 }: LocaleAddOfferPageProps) {
+  const params = await paramsPromise;
   if (!isSupportedLocale(params.locale)) {
     notFound();
   }
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

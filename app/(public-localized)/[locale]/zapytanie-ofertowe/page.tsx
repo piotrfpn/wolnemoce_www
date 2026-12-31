@@ -5,18 +5,20 @@ import Footer from "@/components/Footer";
 import RfqRequestPageView from "@/components/views/RfqRequestPageView";
 
 type LocalizedRfqRequestPageProps = {
-  params: {
+  params: Promise<{
     locale: string;
-  };
-  searchParams?: {
+  }>;
+  searchParams?: Promise<{
     oferta?: string | string[];
-  };
+  }>;
 };
 
-export default function LocalizedRfqRequestPage({
-  params,
-  searchParams,
+export default async function LocalizedRfqRequestPage({
+  params: paramsPromise,
+  searchParams: searchParamsPromise,
 }: LocalizedRfqRequestPageProps) {
+  const params = await paramsPromise;
+  const searchParams = await searchParamsPromise;
   if (!isSupportedLocale(params.locale)) {
     notFound();
   }

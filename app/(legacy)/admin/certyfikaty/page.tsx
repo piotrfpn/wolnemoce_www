@@ -22,14 +22,14 @@ export const metadata: Metadata = {
 };
 
 type AdminCertificatesPageProps = {
-  searchParams: Record<string, string | string[] | undefined>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 const allowedStatuses = new Set(["all", "declared", "admin_verified", "rejected"]);
 const allowedVisibilities = new Set(["all", "public", "private"]);
 
 async function requireAdmin() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -52,7 +52,7 @@ async function requireAdmin() {
 }
 
 function getSingleParam(
-  searchParams: AdminCertificatesPageProps["searchParams"],
+  searchParams: Awaited<AdminCertificatesPageProps["searchParams"]>,
   key: string
 ) {
   const value = searchParams[key];
@@ -102,8 +102,9 @@ function buildCertificateSearchFilter(q: string, companyIds: string[]) {
 }
 
 export default async function AdminCertificatesPage({
-  searchParams,
+  searchParams: searchParamsPromise,
 }: AdminCertificatesPageProps) {
+  const searchParams = await searchParamsPromise;
   const supabase = await requireAdmin();
   const qRaw = getSingleParam(searchParams, "q");
   const q = sanitizeSearchTerm(qRaw);

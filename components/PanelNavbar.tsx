@@ -5,9 +5,9 @@ import { getDictionary } from "@/lib/i18n/getDictionary";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function PanelNavbar() {
-  const locale = getPanelLocale();
+  const locale = await getPanelLocale();
   const dictionary = getDictionary(locale);
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

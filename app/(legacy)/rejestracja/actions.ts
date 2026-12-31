@@ -30,8 +30,8 @@ function getSafeNextPath(nextPath?: string) {
   return nextPath;
 }
 
-function getOrigin() {
-  const requestHeaders = headers();
+async function getOrigin() {
+  const requestHeaders = await headers();
   const origin = requestHeaders.get("origin");
 
   if (origin) {
@@ -66,8 +66,9 @@ export async function registerUser(
     return { error: "Hasło musi mieć co najmniej 6 znaków." };
   }
 
-  const origin = getOrigin();
-  const cookieUtm = parseUtmCookie(cookies().get(UTM_COOKIE_NAME)?.value);
+  const origin = await getOrigin();
+  const cookieStore = await cookies();
+  const cookieUtm = parseUtmCookie(cookieStore.get(UTM_COOKIE_NAME)?.value);
   const formUtm: UtmParams = {
     utm_source: sanitizeUtmValue(getValue(formData, "utm_source")),
     utm_medium: sanitizeUtmValue(getValue(formData, "utm_medium")),
@@ -90,7 +91,7 @@ export async function registerUser(
     ? `${origin}/auth/callback?next=${encodeURIComponent(redirectAfterAuth)}`
     : undefined;
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,

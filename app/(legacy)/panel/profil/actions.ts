@@ -477,7 +477,7 @@ async function persistCompanyProfile(
   input: CompanyProfileInput
 ): Promise<PersistCompanyProfileOutcome> {
   try {
-    const supabase = createClient();
+    const supabase = await createClient();
     const {
       data: { user },
       error: authError,
@@ -673,7 +673,7 @@ export async function saveCompanyProfileAction(
 }
 
 export async function lookupCompanyInGus(nipInput: string): Promise<GusLookupResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -747,7 +747,7 @@ export type SavePresentationMetadataResult =
 async function persistCompanyPresentationMetadata(
   input: SavePresentationMetadataInput
 ): Promise<SavePresentationMetadataResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
     error: authError,
@@ -845,7 +845,7 @@ export async function saveCompanyPresentationMetadataAction(
 async function persistRemoveCompanyPresentationMetadata(
   companyId: string
 ): Promise<{ success: boolean; errorKey?: "profileSaveError" }> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
     error: authError,

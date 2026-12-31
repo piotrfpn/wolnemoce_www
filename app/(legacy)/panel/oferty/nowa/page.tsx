@@ -9,7 +9,7 @@ import NewOfferFormClient from "./NewOfferFormClient";
 import { getPanelLocale } from "@/lib/i18n/panelLocale";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const locale = getPanelLocale();
+  const locale = await getPanelLocale();
   const dictionary = getDictionary(locale);
 
   return {
@@ -21,11 +21,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 export default async function NewPanelOfferPage() {
-  const locale = getPanelLocale();
+  const locale = await getPanelLocale();
   const dictionary = getDictionary(locale);
   const t = dictionary.panel.offerForm;
   const tc = dictionary.panel.common;
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

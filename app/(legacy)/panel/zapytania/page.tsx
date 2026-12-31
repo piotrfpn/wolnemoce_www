@@ -45,7 +45,7 @@ type CompanyInquiry = {
 };
 
 type PanelInquiriesPageProps = {
-  searchParams?: Record<string, string | string[] | undefined>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
 function formatDate(value: string | null) {
@@ -103,7 +103,7 @@ function getLeadStatusBadgeClass(inquiry: Pick<CompanyInquiry, "lead_status">) {
 }
 
 function getSingleParam(
-  searchParams: PanelInquiriesPageProps["searchParams"],
+  searchParams: Awaited<PanelInquiriesPageProps["searchParams"]>,
   key: string
 ) {
   const value = searchParams?.[key];
@@ -111,7 +111,7 @@ function getSingleParam(
 }
 
 function buildInquiriesHref(
-  currentParams: PanelInquiriesPageProps["searchParams"],
+  currentParams: Awaited<PanelInquiriesPageProps["searchParams"]>,
   updates: { read?: string; sort?: string; leadStatus?: string }
 ) {
   const query = new URLSearchParams();
@@ -174,14 +174,15 @@ const leadStatusFilters = [
 ];
 
 export default async function PanelInquiriesPage({
-  searchParams,
+  searchParams: searchParamsPromise,
 }: PanelInquiriesPageProps) {
-  const supabase = createClient();
+  const searchParams = await searchParamsPromise;
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const locale = getPanelLocale();
+  const locale = await getPanelLocale();
   const dictionary = getDictionary(locale);
   const t = dictionary.panelInquiries;
   const tc = dictionary.panel.common;

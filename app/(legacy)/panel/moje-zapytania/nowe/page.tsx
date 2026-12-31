@@ -18,8 +18,8 @@ import { getDictionary } from "@/lib/i18n/getDictionary";
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata(): Metadata {
-  const locale = getPanelLocale();
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getPanelLocale();
   const dictionary = getDictionary(locale);
   const t = dictionary.panel.capacityRequestForm;
 
@@ -30,7 +30,7 @@ export function generateMetadata(): Metadata {
 }
 
 export default async function NewCapacityRequestPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -51,7 +51,7 @@ export default async function NewCapacityRequestPage() {
     redirect(`/panel/profil?return_to=${encodeURIComponent("/panel/moje-zapytania/nowe")}`);
   }
 
-  const locale = getPanelLocale();
+  const locale = await getPanelLocale();
   const dictionary = getDictionary(locale);
   const t = dictionary.panel.capacityRequestForm;
 

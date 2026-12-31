@@ -6,17 +6,18 @@ import OfferDetailView, {
 import { isSupportedLocale } from "@/lib/i18n/config";
 
 type LocalizedOfferDetailsPageProps = {
-  params: {
+  params: Promise<{
     locale: string;
     slug: string;
-  };
+  }>;
 };
 
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({
-  params,
+export async function generateMetadata({
+  params: paramsPromise,
 }: LocalizedOfferDetailsPageProps): Promise<Metadata> {
+  const params = await paramsPromise;
   if (!isSupportedLocale(params.locale)) {
     notFound();
   }
@@ -27,9 +28,10 @@ export function generateMetadata({
   });
 }
 
-export default function LocalizedOfferDetailsPage({
-  params,
+export default async function LocalizedOfferDetailsPage({
+  params: paramsPromise,
 }: LocalizedOfferDetailsPageProps) {
+  const params = await paramsPromise;
   if (!isSupportedLocale(params.locale)) {
     notFound();
   }

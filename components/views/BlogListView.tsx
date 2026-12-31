@@ -41,7 +41,7 @@ function formatDate(value: string | null, locale: Locale) {
 }
 
 async function getPublishedPosts() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from("blog_posts")
     .select(
@@ -59,7 +59,9 @@ async function getPublishedPosts() {
   return (data ?? []) as BlogPostRow[];
 }
 
-function getBlogImageUrl(path: string | null) {
+type ServerSupabaseClient = Awaited<ReturnType<typeof createClient>>;
+
+function getBlogImageUrl(path: string | null, supabase: ServerSupabaseClient) {
   if (!path) {
     return BLOG_IMAGE_FALLBACK;
   }
@@ -68,11 +70,14 @@ function getBlogImageUrl(path: string | null) {
     return path;
   }
 
-  const supabase = createClient();
   return supabase.storage.from("blog-images").getPublicUrl(path).data.publicUrl;
 }
 
-function toBlogCardArticle(post: BlogPostRow, locale: Locale): BlogCardArticle {
+function toBlogCardArticle(
+  post: BlogPostRow,
+  locale: Locale,
+  supabase: ServerSupabaseClient
+): BlogCardArticle {
   return {
     id: post.id,
     title: post.title,
@@ -81,7 +86,7 @@ function toBlogCardArticle(post: BlogPostRow, locale: Locale): BlogCardArticle {
     date: formatDate(post.published_at ?? post.created_at, locale),
     author: post.author_name,
     excerpt: post.excerpt,
-    image: getBlogImageUrl(post.featured_image_path),
+    image: getBlogImageUrl(post.featured_image_path, supabase),
     imageAlt: post.featured_image_alt || post.title,
     tags: post.tags ?? [],
   };
@@ -93,6 +98,7 @@ export default async function BlogListView({
   locale?: Locale;
 }) {
   const t = getDictionary(locale).blogList;
+  const supabase = await createClient();
   const posts = await getPublishedPosts();
   const categories = [
     t.allCategories,
@@ -130,7 +136,7 @@ export default async function BlogListView({
           {posts.length > 0 ? (
             <div className="blog-grid">
               {posts.map((post) => (
-                <BlogCard key={post.id} article={toBlogCardArticle(post, locale)} locale={locale} />
+                <BlogCard key={post.id} article={toBlogCardArticle(post, locale, supabase)} locale={locale} />
               ))}
             </div>
           ) : (

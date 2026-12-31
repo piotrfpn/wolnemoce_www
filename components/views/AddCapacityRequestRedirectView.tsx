@@ -10,7 +10,7 @@ type AddCapacityRequestRedirectViewProps = {
 export default async function AddCapacityRequestRedirectView({
   loginPath,
 }: AddCapacityRequestRedirectViewProps) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

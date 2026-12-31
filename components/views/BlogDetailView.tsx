@@ -58,7 +58,7 @@ function formatDate(value: string | null, locale: Locale) {
 }
 
 async function getPublishedPost(slug: string) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from("blog_posts")
     .select(
@@ -76,7 +76,7 @@ async function getPublishedPost(slug: string) {
 }
 
 async function getSimilarPosts(currentPost: BlogPost) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const sameCategoryQuery = supabase
     .from("blog_posts")
     .select(
@@ -114,7 +114,13 @@ async function getSimilarPosts(currentPost: BlogPost) {
   return Array.from(byId.values()).slice(0, 2);
 }
 
-function toBlogCardArticle(post: BlogPost, locale: Locale): BlogCardArticle {
+type ServerSupabaseClient = Awaited<ReturnType<typeof createClient>>;
+
+function toBlogCardArticle(
+  post: BlogPost,
+  locale: Locale,
+  supabase: ServerSupabaseClient
+): BlogCardArticle {
   return {
     id: post.id,
     title: post.title,
@@ -123,13 +129,13 @@ function toBlogCardArticle(post: BlogPost, locale: Locale): BlogCardArticle {
     date: formatDate(post.published_at ?? post.created_at, locale),
     author: post.author_name,
     excerpt: post.excerpt,
-    image: getBlogImageUrl(post.featured_image_path),
+    image: getBlogImageUrl(post.featured_image_path, supabase),
     imageAlt: post.featured_image_alt || post.title,
     tags: post.tags ?? [],
   };
 }
 
-function getBlogImageUrl(path: string | null) {
+function getBlogImageUrl(path: string | null, supabase: ServerSupabaseClient) {
   if (!path) {
     return BLOG_IMAGE_FALLBACK;
   }
@@ -138,7 +144,6 @@ function getBlogImageUrl(path: string | null) {
     return path;
   }
 
-  const supabase = createClient();
   return supabase.storage.from("blog-images").getPublicUrl(path).data.publicUrl;
 }
 
@@ -146,8 +151,7 @@ function getBlogDetailPath(slug: string, locale: Locale) {
   return getLocalizedPath(`/blog/${slug}`, locale);
 }
 
-function getBlogContentImageUrl(path: string) {
-  const supabase = createClient();
+function getBlogContentImageUrl(path: string, supabase: ServerSupabaseClient) {
   return supabase.storage.from("blog-images").getPublicUrl(path).data.publicUrl;
 }
 
@@ -168,7 +172,7 @@ function getBlogContentImageFigureClass(size?: BlogImageSize) {
   return `${baseClass} ${sizeClasses[size]}`;
 }
 
-function renderContent(content: string) {
+function renderContent(content: string, supabase: ServerSupabaseClient) {
   return parseBlogContent(content).map((block, index) => {
     if (block.type === "paragraph") {
       return (
@@ -182,7 +186,7 @@ function renderContent(content: string) {
       return (
         <figure key={`image-${index}`} className={getBlogContentImageFigureClass(block.size)}>
           <img
-            src={getBlogContentImageUrl(block.path)}
+            src={getBlogContentImageUrl(block.path, supabase)}
             alt={block.alt || "Obraz w artykule"}
             className="h-auto w-full max-w-full rounded-xl object-cover"
           />
@@ -244,7 +248,8 @@ export async function generateBlogDetailMetadata({
   const description = truncateSeoDescription(
     post.meta_description || post.excerpt || post.content
   );
-  const imageUrl = getAbsoluteUrl(getBlogImageUrl(post.featured_image_path));
+  const supabase = await createClient();
+  const imageUrl = getAbsoluteUrl(getBlogImageUrl(post.featured_image_path, supabase));
 
   return {
     title,
@@ -289,7 +294,8 @@ export default async function BlogDetailView({
 
   const similarPosts = await getSimilarPosts(post);
   const date = formatDate(post.published_at ?? post.created_at, locale);
-  const imageUrl = getBlogImageUrl(post.featured_image_path);
+  const supabase = await createClient();
+  const imageUrl = getBlogImageUrl(post.featured_image_path, supabase);
   const imageAlt = post.featured_image_alt || post.title;
   const canonicalUrl = getAbsoluteUrl(getBlogDetailPath(post.slug, locale));
   const description = truncateSeoDescription(
@@ -407,7 +413,7 @@ export default async function BlogDetailView({
 
         <article className="mx-auto max-w-[860px] min-w-0 px-6 pb-16">
           <div className="max-w-none text-base leading-8 text-slate-600">
-            {renderContent(post.content)}
+            {renderContent(post.content, supabase)}
           </div>
         </article>
 
@@ -426,7 +432,7 @@ export default async function BlogDetailView({
                 {similarPosts.map((similarPost) => (
                   <BlogCard
                     key={similarPost.id}
-                    article={toBlogCardArticle(similarPost, locale)}
+                    article={toBlogCardArticle(similarPost, locale, supabase)}
                     locale={locale}
                   />
                 ))}

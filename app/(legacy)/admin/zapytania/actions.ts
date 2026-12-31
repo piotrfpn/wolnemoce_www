@@ -16,7 +16,7 @@ function getValue(formData: FormData, key: string) {
 }
 
 async function requireAdmin() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

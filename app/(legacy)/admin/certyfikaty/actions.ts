@@ -8,7 +8,7 @@ import type {
   CertificateDownloadResult,
   CertificateVerificationStatus,
 } from "./types";
-import { isRedirectError } from "next/dist/client/components/redirect";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 import type { Database } from "@/lib/database.types";
 import { revalidateCertificateViews } from "@/lib/revalidateCertificateViews";
 
@@ -21,7 +21,7 @@ const allowedStatuses = new Set<CertificateVerificationStatus>([
 ]);
 
 async function requireAdmin() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

@@ -2,15 +2,15 @@ import { notFound, redirect } from "next/navigation";
 import { isSupportedLocale } from "@/lib/i18n/config";
 
 type LocalePanelRedirectPageProps = {
-  params: {
+  params: Promise<{
     locale: string;
     segments?: string[];
-  };
-  searchParams?: Record<string, string | string[] | undefined>;
+  }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
 function getQueryString(
-  searchParams?: LocalePanelRedirectPageProps["searchParams"]
+  searchParams?: Awaited<LocalePanelRedirectPageProps["searchParams"]>
 ) {
   if (!searchParams) {
     return "";
@@ -34,10 +34,12 @@ function getQueryString(
   return query ? `?${query}` : "";
 }
 
-export default function LocalePanelRedirectPage({
-  params,
-  searchParams,
+export default async function LocalePanelRedirectPage({
+  params: paramsPromise,
+  searchParams: searchParamsPromise,
 }: LocalePanelRedirectPageProps) {
+  const params = await paramsPromise;
+  const searchParams = await searchParamsPromise;
   if (!isSupportedLocale(params.locale) || params.locale === "pl") {
     notFound();
   }

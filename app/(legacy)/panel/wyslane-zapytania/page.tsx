@@ -222,12 +222,12 @@ function getStatusBadgeClass(recipientReadAt: string | null, status: string) {
 }
 
 export default async function SentInquiriesPage() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const locale = getPanelLocale();
+  const locale = await getPanelLocale();
   const t = LOCALIZED[locale] || LOCALIZED.pl;
 
   if (!user) {

@@ -71,11 +71,12 @@ function formatDate(value: string | null) {
 }
 
 export default async function PanelOffersPage({
-  searchParams,
+  searchParams: searchParamsPromise,
 }: {
-  searchParams?: { [key: string]: string | string[] | undefined };
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const locale = getPanelLocale();
+  const searchParams = await searchParamsPromise;
+  const locale = await getPanelLocale();
   const dictionary = getDictionary(locale);
   const t = dictionary.panel.offers;
   const tc = dictionary.panel.common;
@@ -88,7 +89,7 @@ export default async function PanelOffersPage({
     archived: t.statusArchived,
   };
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

@@ -8,7 +8,7 @@ export async function updateCompanyVerificationStatus(
   isVerified: boolean,
   verificationNote: string
 ) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -54,7 +54,7 @@ export async function updateCompanyPlanAction(
   newPlan: string,
   reason: string
 ) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -122,7 +122,7 @@ export async function updateCompanyOfferLimitAction(
   customLimit: number | null,
   reason: string
 ) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -199,7 +199,7 @@ export async function updateCompanyContactEmailAction(
   companyId: unknown,
   contactEmail: unknown
 ): Promise<UpdateCompanyContactEmailResult> {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const {
     data: { user },

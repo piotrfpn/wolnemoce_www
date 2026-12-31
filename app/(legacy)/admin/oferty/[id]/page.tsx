@@ -8,9 +8,9 @@ import { createClient } from "@/lib/supabase/server";
 import AdminOfferFormClient from "../AdminOfferFormClient";
 
 type AdminOfferDetailsPageProps = {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 };
 
 type AdminOfferDetails = {
@@ -75,7 +75,7 @@ function isActiveFeatured(offer: AdminOfferDetails) {
 }
 
 async function requireAdmin() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -98,8 +98,9 @@ async function requireAdmin() {
 }
 
 export default async function AdminOfferDetailsPage({
-  params,
+  params: paramsPromise,
 }: AdminOfferDetailsPageProps) {
+  const params = await paramsPromise;
   const supabase = await requireAdmin();
   const { data, error } = await supabase
     .from("offers")

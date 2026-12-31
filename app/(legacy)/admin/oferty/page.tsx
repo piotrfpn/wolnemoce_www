@@ -70,7 +70,7 @@ function isActiveFeatured(offer: AdminOfferListItem) {
 }
 
 async function requireAdmin() {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -93,10 +93,11 @@ async function requireAdmin() {
 }
 
 export default async function AdminOffersPage({
-  searchParams,
+  searchParams: searchParamsPromise,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const searchParams = await searchParamsPromise;
   const supabase = await requireAdmin();
 
   // URL Params parsing & sanitization

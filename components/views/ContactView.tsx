@@ -49,7 +49,7 @@ export default async function ContactView({
           .replace("{id}", projectIdParam || "brak")
           .replace("{slug}", companySlugParam || "brak")
       : "";
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
