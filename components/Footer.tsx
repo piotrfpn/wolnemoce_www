@@ -197,7 +197,7 @@ export default function Footer({ locale = defaultLocale }: { locale?: Locale }) 
               {t.privacy}
             </Link>
             <Link href={getLocalizedPath("/polityka-cookies", locale)} className="text-white/40 no-underline transition hover:text-white">
-              Cookies
+              {t.cookies}
             </Link>
             <CookieSettingsButton locale={locale} />
           </div>

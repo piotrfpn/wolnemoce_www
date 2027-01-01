@@ -39,8 +39,8 @@ const uk: Dictionary = {
     company: "Компанія",
     adminContact: "Контакт з адміністратором",
     terms: "Regulamin",
-    privacy: "Polityka prywatności",
-    cookies: "Polityka cookies",
+    privacy: "Політика конфіденційності",
+    cookies: "Політика cookies",
     newsletterCopy:
       "Отримуйте нові пропозиції та експертні статті електронною поштою.",
     emailPlaceholder: "Ваш email",
@@ -849,13 +849,13 @@ const uk: Dictionary = {
     privacy: {
       title: "Політика конфіденційності",
       description:
-        "Інформація про обробку даних облікових записів, компаній, пропозицій, RFQ, форм і технічних логів у WolneMoce.",
+        "Правила обробки персональних даних на B2B-порталі WolneMoce: облікові записи, компанії, пропозиції, RFQ, опціональна атрибуція UTM, постачальники та права GDPR.",
       companyProjects: en.legal.privacy.companyProjects,
     },
     cookies: {
       title: "Політика cookies",
       description:
-        "На етапі soft-launch WolneMoce використовує лише необхідні cookies і подібні технології, без аналітичних або маркетингових cookies.",
+        "Перелік необхідних cookies і сховищ браузера на WolneMoce, механізм згоди V3, опціональна атрибуція UTM після маркетингової згоди та неактивний статус GA4 і Meta Pixel.",
     },
   },
   howItWorks: {

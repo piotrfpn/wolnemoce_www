@@ -905,7 +905,7 @@ const pl: Dictionary = {
     privacy: {
       title: "Polityka prywatności",
       description:
-        "Informacje o przetwarzaniu danych kont, firm, ofert, RFQ, formularzy i logów technicznych w portalu WolneMoce.",
+        "Zasady przetwarzania danych osobowych w portalu B2B WolneMoce: konta, firmy, oferty, RFQ, opcjonalna atrybucja UTM, odbiorcy danych i prawa RODO.",
       companyProjects: {
         title: "Opisy i zdjęcia realizacji",
         intro:
@@ -918,9 +918,9 @@ const pl: Dictionary = {
       },
     },
     cookies: {
-      title: "Polityka Cookies",
+      title: "Polityka cookies",
       description:
-        "Na etapie soft-launch WolneMoce używa tylko cookies i podobnych technologii niezbędnych, bez cookies analitycznych i marketingowych.",
+        "Wykaz niezbędnych cookies i storage w WolneMoce, mechanizm zgód V3, opcjonalna atrybucja UTM po zgodzie marketingowej oraz status nieaktywnych narzędzi GA4 i Meta Pixel.",
     },
   },
   howItWorks: {

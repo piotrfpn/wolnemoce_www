@@ -39,8 +39,8 @@ const de: Dictionary = {
     company: "Firma",
     adminContact: "Kontakt zur Administration",
     terms: "Regulamin",
-    privacy: "Polityka prywatności",
-    cookies: "Polityka cookies",
+    privacy: "Datenschutzerklärung",
+    cookies: "Cookie-Richtlinie",
     newsletterCopy:
       "Erhalten Sie neue Angebote und Fachartikel direkt per E-Mail.",
     emailPlaceholder: "Ihre E-Mail",
@@ -862,13 +862,13 @@ const de: Dictionary = {
     privacy: {
       title: "Datenschutzerklärung",
       description:
-        "Informationen zur Verarbeitung von Konto-, Firmen-, Angebots-, RFQ-, Formular- und technischen Protokolldaten bei WolneMoce.",
+        "Grundsätze zur Verarbeitung personenbezogener Daten im B2B-Portal WolneMoce: Konten, Unternehmen, Angebote, RFQ, optionale UTM-Attribution, Dienstleister und DSGVO-Rechte.",
       companyProjects: en.legal.privacy.companyProjects,
     },
     cookies: {
       title: "Cookie-Richtlinie",
       description:
-        "Im Soft-Launch nutzt WolneMoce nur notwendige Cookies und ähnliche Technologien, ohne Analyse- oder Marketing-Cookies.",
+        "Verzeichnis notwendiger Cookies und Browserspeicher bei WolneMoce, V3-Einwilligungsmechanismus, optionale UTM-Attribution nach Marketing-Einwilligung sowie inaktiver Status von GA4 und Meta Pixel.",
     },
   },
   howItWorks: {
