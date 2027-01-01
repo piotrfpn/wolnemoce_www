@@ -322,6 +322,7 @@ export default async function AdminPage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
+                { title: "Dashboard biznesowy (BI)", icon: "fa-chart-pie", href: "/admin/dashboard" },
                 { title: "Przejdź do firm", icon: "fa-building", href: "/admin/firmy" },
                 { title: "Przejdź do ofert", icon: "fa-list-check", href: "/admin/oferty" },
                 { title: "Przejdź do zgłoszeń usług", icon: "fa-screwdriver-wrench", href: "/admin/service-requests" },
