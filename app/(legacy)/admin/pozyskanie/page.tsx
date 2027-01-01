@@ -3,12 +3,16 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import Footer from "@/components/Footer";
 import PanelNavbar from "@/components/PanelNavbar";
-import { fetchAdminUtmReport } from "@/lib/admin/utmReport";
+import {
+  fetchAdminUtmReport,
+  UTM_SAFE_MODE_NOTICE,
+} from "@/lib/admin/utmReport";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
-  title: "Źródła rejestracji (UTM) | Panel administratora",
-  description: "Raport parametrów UTM dla nowo utworzonych kont i eksport CSV.",
+  title: "Źródła pozyskania użytkowników | Panel administratora",
+  description:
+    "Raport kont, firm oraz dobrowolnych deklaracji źródeł pozyskania użytkowników i eksport CSV.",
 };
 
 export const dynamic = "force-dynamic";
@@ -66,10 +70,13 @@ export default async function AdminUtmPage({
     onlyUtm,
   });
 
+  const utmEnabled = report.utmReportingEnabled;
   const exportParams = new URLSearchParams();
-  if (source) exportParams.set("source", source);
-  if (campaign) exportParams.set("campaign", campaign);
-  if (onlyUtm) exportParams.set("onlyUtm", "1");
+  if (utmEnabled) {
+    if (source) exportParams.set("source", source);
+    if (campaign) exportParams.set("campaign", campaign);
+    if (onlyUtm) exportParams.set("onlyUtm", "1");
+  }
   const exportHref = `/api/admin/utm-export${
     exportParams.toString() ? `?${exportParams.toString()}` : ""
   }`;
@@ -89,12 +96,20 @@ export default async function AdminUtmPage({
                 Wróć do panelu administratora
               </Link>
               <h1 className="text-3xl font-extrabold text-slate-900">
-                Źródła rejestracji (UTM)
+                {utmEnabled
+                  ? "Źródła rejestracji (UTM)"
+                  : "Źródła pozyskania użytkowników"}
               </h1>
               <p className="mt-2 text-sm text-slate-500">
-                Parametry <code>utm_source</code>, <code>utm_medium</code>,{" "}
-                <code>utm_campaign</code> i <code>utm_content</code> zapisane przy
-                tworzeniu konta (e-mail oraz Google).
+                {utmEnabled ? (
+                  <>
+                    Parametry <code>utm_source</code>, <code>utm_medium</code>,{" "}
+                    <code>utm_campaign</code> i <code>utm_content</code> zapisane przy
+                    tworzeniu konta (e-mail oraz Google).
+                  </>
+                ) : (
+                  "Zestawienie kont, profili firm oraz dobrowolnych odpowiedzi z ankiety „Skąd o nas wiesz?”."
+                )}
               </p>
             </div>
 
@@ -107,15 +122,21 @@ export default async function AdminUtmPage({
             </a>
           </div>
 
+          {!utmEnabled ? (
+            <div className="mb-8 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 text-sm text-emerald-950">
+              <p className="font-semibold">{UTM_SAFE_MODE_NOTICE}</p>
+            </div>
+          ) : null}
+
           {report.migrationMissing ? (
             <div className="mb-8 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
               <p className="font-bold">
-                Brak kolumn UTM w tabeli <code>profiles</code> w bazie Supabase.
+                Brak kolumn źródeł pozyskania w tabeli <code>profiles</code> w bazie Supabase.
               </p>
               <p className="mt-1.5">
-                Uruchom migrację{" "}
+                Sprawdź status migracji{" "}
                 <code>supabase/migrations/20261129155225_profile_utm_attribution.sql</code>{" "}
-                w bazie Supabase, aby rozpocząć zapisywanie UTM przy rejestracji.
+                w bazie Supabase.
               </p>
             </div>
           ) : null}
@@ -130,26 +151,51 @@ export default async function AdminUtmPage({
                 {report.totalAccounts}
               </p>
             </div>
-            <div className="rounded-[20px] border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
-                Konta z zapisanym UTM
-              </p>
-              <p className="mt-2 text-3xl font-extrabold text-[#1a5f3c]">
-                {report.accountsWithUtm}
-              </p>
-            </div>
-            <div className="rounded-[20px] border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
-                Konta z UTM → dodana firma
-              </p>
-              <p className="mt-2 text-3xl font-extrabold text-slate-900">
-                {report.companiesFromUtm}
-              </p>
-            </div>
+
+            {utmEnabled ? (
+              <>
+                <div className="rounded-[20px] border border-slate-200 bg-white p-5 shadow-sm">
+                  <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                    Konta z zapisanym UTM
+                  </p>
+                  <p className="mt-2 text-3xl font-extrabold text-[#1a5f3c]">
+                    {report.accountsWithUtm ?? 0}
+                  </p>
+                </div>
+                <div className="rounded-[20px] border border-slate-200 bg-white p-5 shadow-sm">
+                  <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                    Konta z UTM → dodana firma
+                  </p>
+                  <p className="mt-2 text-3xl font-extrabold text-slate-900">
+                    {report.companiesFromUtm ?? 0}
+                  </p>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="rounded-[20px] border border-slate-200 bg-white p-5 shadow-sm">
+                  <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                    Konta z profilem firmy
+                  </p>
+                  <p className="mt-2 text-3xl font-extrabold text-[#1a5f3c]">
+                    {report.accountsWithCompany}
+                  </p>
+                </div>
+                <div className="rounded-[20px] border border-slate-200 bg-white p-5 shadow-sm">
+                  <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                    Deklaracje „Skąd o nas wiesz?”
+                  </p>
+                  <p className="mt-2 text-3xl font-extrabold text-slate-900">
+                    {report.accountsWithReferral}
+                  </p>
+                </div>
+              </>
+            )}
           </div>
 
-          {/* Breakdown pills by source & campaign */}
-          {report.bySource.length > 0 || report.byCampaign.length > 0 ? (
+          {/* Breakdown pills */}
+          {utmEnabled &&
+          (report.bySource.length > 0 || report.byCampaign.length > 0) ? (
             <div className="mb-8 grid gap-4 md:grid-cols-2">
               <div className="rounded-[20px] border border-slate-200 bg-white p-5 shadow-sm">
                 <h2 className="text-sm font-extrabold uppercase tracking-wide text-slate-700">
@@ -193,72 +239,95 @@ export default async function AdminUtmPage({
             </div>
           ) : null}
 
-          {/* Filter Form */}
-          <form
-            method="GET"
-            className="mb-6 flex flex-wrap items-end gap-4 rounded-[20px] border border-slate-200 bg-white p-5 shadow-sm"
-          >
-            <label className="block min-w-[180px] flex-1">
-              <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">
-                utm_source
-              </span>
-              <select
-                name="source"
-                defaultValue={source}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800"
-              >
-                <option value="">Wszystkie źródła</option>
-                {report.sourceOptions.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
+          {!utmEnabled && report.byReferralSource.length > 0 ? (
+            <div className="mb-8 rounded-[20px] border border-slate-200 bg-white p-5 shadow-sm">
+              <h2 className="text-sm font-extrabold uppercase tracking-wide text-slate-700">
+                Podział wg dobrowolnych deklaracji (Skąd o nas wiesz?)
+              </h2>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {report.byReferralSource.map((item) => (
+                  <span
+                    key={item.label}
+                    className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-[#1a5f3c]"
+                  >
+                    <span>{item.label}</span>
+                    <span className="rounded-full bg-white px-2 py-0.5 text-[11px] text-slate-800">
+                      {item.count}
+                    </span>
+                  </span>
                 ))}
-              </select>
-            </label>
-
-            <label className="block min-w-[180px] flex-1">
-              <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">
-                utm_campaign
-              </span>
-              <select
-                name="campaign"
-                defaultValue={campaign}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800"
-              >
-                <option value="">Wszystkie kampanie</option>
-                {report.campaignOptions.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-700">
-              <input
-                type="checkbox"
-                name="onlyUtm"
-                value="1"
-                defaultChecked={onlyUtm}
-                className="h-4 w-4 accent-[#1a5f3c]"
-              />
-              Tylko konta z UTM
-            </label>
-
-            <div className="flex items-center gap-2">
-              <button type="submit" className="btn btn-primary">
-                Filtruj
-              </button>
-              {source || campaign || onlyUtm ? (
-                <Link
-                  href="/admin/pozyskanie"
-                  className="inline-flex items-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 no-underline hover:bg-slate-50"
-                >
-                  Wyczyść
-                </Link>
-              ) : null}
+              </div>
             </div>
-          </form>
+          ) : null}
+
+          {/* Filter Form (only when UTM reporting is active) */}
+          {utmEnabled ? (
+            <form
+              method="GET"
+              className="mb-6 flex flex-wrap items-end gap-4 rounded-[20px] border border-slate-200 bg-white p-5 shadow-sm"
+            >
+              <label className="block min-w-[180px] flex-1">
+                <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">
+                  utm_source
+                </span>
+                <select
+                  name="source"
+                  defaultValue={source}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800"
+                >
+                  <option value="">Wszystkie źródła</option>
+                  {report.sourceOptions.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="block min-w-[180px] flex-1">
+                <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">
+                  utm_campaign
+                </span>
+                <select
+                  name="campaign"
+                  defaultValue={campaign}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800"
+                >
+                  <option value="">Wszystkie kampanie</option>
+                  {report.campaignOptions.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-700">
+                <input
+                  type="checkbox"
+                  name="onlyUtm"
+                  value="1"
+                  defaultChecked={onlyUtm}
+                  className="h-4 w-4 accent-[#1a5f3c]"
+                />
+                Tylko konta z UTM
+              </label>
+
+              <div className="flex items-center gap-2">
+                <button type="submit" className="btn btn-primary">
+                  Filtruj
+                </button>
+                {source || campaign || onlyUtm ? (
+                  <Link
+                    href="/admin/pozyskanie"
+                    className="inline-flex items-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 no-underline hover:bg-slate-50"
+                  >
+                    Wyczyść
+                  </Link>
+                ) : null}
+              </div>
+            </form>
+          ) : null}
 
           {/* Registrations Table */}
           <div className="overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm">
@@ -269,10 +338,14 @@ export default async function AdminUtmPage({
                     <th className="px-4 py-3.5">Data konta</th>
                     <th className="px-4 py-3.5">Użytkownik</th>
                     <th className="px-4 py-3.5">Firma</th>
-                    <th className="px-4 py-3.5">utm_source</th>
-                    <th className="px-4 py-3.5">utm_medium</th>
-                    <th className="px-4 py-3.5">utm_campaign</th>
-                    <th className="px-4 py-3.5">utm_content</th>
+                    {utmEnabled ? (
+                      <>
+                        <th className="px-4 py-3.5">utm_source</th>
+                        <th className="px-4 py-3.5">utm_medium</th>
+                        <th className="px-4 py-3.5">utm_campaign</th>
+                        <th className="px-4 py-3.5">utm_content</th>
+                      </>
+                    ) : null}
                     <th className="px-4 py-3.5">Skąd o nas wie?</th>
                   </tr>
                 </thead>
@@ -280,10 +353,10 @@ export default async function AdminUtmPage({
                   {report.rows.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={8}
+                        colSpan={utmEnabled ? 8 : 4}
                         className="px-4 py-10 text-center text-sm text-slate-500"
                       >
-                        Brak kont spełniających wybrane filtry.
+                        Brak kont do wyświetlenia.
                       </td>
                     </tr>
                   ) : (
@@ -313,34 +386,51 @@ export default async function AdminUtmPage({
                               Brak profilu firmy
                             </span>
                           )}
-                          {row.companyPlan ? (
-                            <div className="text-[11px] font-bold uppercase text-slate-400">
-                              {row.companyPlan}
-                            </div>
-                          ) : null}
+                          <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                            {row.companyPlan ? (
+                              <span className="text-[11px] font-bold uppercase text-slate-400">
+                                {row.companyPlan}
+                              </span>
+                            ) : null}
+                            {row.companyVerified ? (
+                              <span className="inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-[#1a5f3c]">
+                                Zweryfikowana
+                              </span>
+                            ) : null}
+                          </div>
                         </td>
-                        <td className="px-4 py-3 font-medium text-slate-800">
-                          {row.utmSource ? (
-                            <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-[#1a5f3c]">
-                              {row.utmSource}
-                            </span>
-                          ) : (
+                        {utmEnabled ? (
+                          <>
+                            <td className="px-4 py-3 font-medium text-slate-800">
+                              {row.utmSource ? (
+                                <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-[#1a5f3c]">
+                                  {row.utmSource}
+                                </span>
+                              ) : (
+                                <span className="text-slate-300">—</span>
+                              )}
+                            </td>
+                            <td className="px-4 py-3 text-xs text-slate-700">
+                              {row.utmMedium || (
+                                <span className="text-slate-300">—</span>
+                              )}
+                            </td>
+                            <td className="px-4 py-3 text-xs text-slate-700">
+                              {row.utmCampaign || (
+                                <span className="text-slate-300">—</span>
+                              )}
+                            </td>
+                            <td className="px-4 py-3 text-xs text-slate-700">
+                              {row.utmContent || (
+                                <span className="text-slate-300">—</span>
+                              )}
+                            </td>
+                          </>
+                        ) : null}
+                        <td className="px-4 py-3 text-xs text-slate-700">
+                          {row.referralSource || (
                             <span className="text-slate-300">—</span>
                           )}
-                        </td>
-                        <td className="px-4 py-3 text-xs text-slate-700">
-                          {row.utmMedium || <span className="text-slate-300">—</span>}
-                        </td>
-                        <td className="px-4 py-3 text-xs text-slate-700">
-                          {row.utmCampaign || (
-                            <span className="text-slate-300">—</span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3 text-xs text-slate-700">
-                          {row.utmContent || <span className="text-slate-300">—</span>}
-                        </td>
-                        <td className="px-4 py-3 text-xs text-slate-700">
-                          {row.referralSource || <span className="text-slate-300">—</span>}
                         </td>
                       </tr>
                     ))
