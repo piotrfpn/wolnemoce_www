@@ -1,8 +1,20 @@
+import {
+  clearUtmPersistence,
+  CONSENT_SCHEMA_VERSION,
+  hasMarketingConsentForUtm,
+  parseCookieConsent,
+  readCookieConsent,
+  type CookieConsent,
+} from "./analytics";
+
 export const UTM_COOKIE_NAME = "wm_utm";
 export const UTM_STORAGE_KEY = "wm_utm";
+export const UTM_ENVELOPE_VERSION = 2 as const;
 export const GOOGLE_SIGNUP_UTM_HASH_PARAM = "utm_signup_hash";
 export const UTM_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days
-const UTM_TTL_MS = UTM_COOKIE_MAX_AGE_SECONDS * 1000;
+export const UTM_TTL_MS = UTM_COOKIE_MAX_AGE_SECONDS * 1000;
+
+const CLOCK_SKEW_TOLERANCE_MS = 5 * 60 * 1000; // 5 minutes
 
 export const UTM_KEYS = [
   "utm_source",
@@ -18,6 +30,15 @@ export type UtmParams = {
   utm_medium?: string;
   utm_campaign?: string;
   utm_content?: string;
+};
+
+export type StoredUtmEnvelope = {
+  version: typeof UTM_ENVELOPE_VERSION;
+  consentVersion: typeof CONSENT_SCHEMA_VERSION;
+  consentUpdatedAt: string;
+  capturedAt: number;
+  expiresAt: number;
+  utm: UtmParams;
 };
 
 export const ALLOWED_REFERRAL_SOURCES = [
@@ -39,7 +60,7 @@ const MAX_UTM_VALUE_LENGTH = 120;
 export function sanitizeUtmValue(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
   const cleaned = value
-    .replace(/[\r\n\t<>]/g, " ")
+    .replace(/[\x00-\x1f\x7f<>]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, MAX_UTM_VALUE_LENGTH);
@@ -70,6 +91,26 @@ function normalizeUtmObject(raw: Record<string, unknown>): UtmParams | null {
     if (val) result[key] = val;
   }
   return hasAnyUtm(result) ? result : null;
+}
+
+function utmEquals(a: UtmParams, b: UtmParams): boolean {
+  return (
+    (a.utm_source ?? "") === (b.utm_source ?? "") &&
+    (a.utm_medium ?? "") === (b.utm_medium ?? "") &&
+    (a.utm_campaign ?? "") === (b.utm_campaign ?? "") &&
+    (a.utm_content ?? "") === (b.utm_content ?? "")
+  );
+}
+
+function envelopesMatch(a: StoredUtmEnvelope, b: StoredUtmEnvelope): boolean {
+  return (
+    a.version === b.version &&
+    a.consentVersion === b.consentVersion &&
+    a.consentUpdatedAt === b.consentUpdatedAt &&
+    a.capturedAt === b.capturedAt &&
+    a.expiresAt === b.expiresAt &&
+    utmEquals(a.utm, b.utm)
+  );
 }
 
 export function extractUtmFromSearchParams(
@@ -119,19 +160,37 @@ export function serializeUtmJson(utm: UtmParams): string {
   return JSON.stringify(normalized);
 }
 
-export function serializeUtmCookie(utm: UtmParams): string {
-  return encodeURIComponent(serializeUtmJson(utm));
+export function serializeUtmEnvelope(envelope: StoredUtmEnvelope): string {
+  const normalized: UtmParams = {};
+  for (const key of UTM_KEYS) {
+    const val = sanitizeUtmValue(envelope.utm[key]);
+    if (val) normalized[key] = val;
+  }
+  return JSON.stringify({
+    version: UTM_ENVELOPE_VERSION,
+    consentVersion: CONSENT_SCHEMA_VERSION,
+    consentUpdatedAt: envelope.consentUpdatedAt,
+    capturedAt: envelope.capturedAt,
+    expiresAt: envelope.expiresAt,
+    utm: normalized,
+  });
 }
 
-export function parseUtmCookie(raw: string | undefined | null): UtmParams | null {
-  if (!raw) return null;
+export function serializeUtmCookie(envelope: StoredUtmEnvelope): string {
+  return encodeURIComponent(serializeUtmEnvelope(envelope));
+}
 
-  let candidate = raw;
+function decodeJsonObject(
+  raw: string | undefined | null
+): Record<string, unknown> | null {
+  if (typeof raw !== "string" || raw.trim().length === 0) return null;
+
+  let candidate = raw.trim();
   for (let i = 0; i < 3; i++) {
     try {
-      const parsed = JSON.parse(candidate) as Record<string, unknown>;
+      const parsed: unknown = JSON.parse(candidate);
       if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-        return normalizeUtmObject(parsed);
+        return parsed as Record<string, unknown>;
       }
       return null;
     } catch {
@@ -147,78 +206,148 @@ export function parseUtmCookie(raw: string | undefined | null): UtmParams | null
   return null;
 }
 
-type StoredUtmEnvelope = {
-  utm: UtmParams;
-  expiresAt: number;
-};
+/**
+ * Strictly validates a versioned v2 UTM envelope against the current active v3 consent.
+ * Rejects:
+ * - historical flat `{ utm_source, ... }` cookies without version/expiry,
+ * - unversioned or wrong-version envelopes,
+ * - envelopes captured before or under a different consent (`consentUpdatedAt` mismatch),
+ * - expired envelopes or envelopes with TTL > 30 days or extending past `consent.expiresAt`.
+ */
+export function parseUtmEnvelopeForConsent(
+  raw: string | undefined | null,
+  consent: CookieConsent | null,
+  nowMs: number = Date.now()
+): StoredUtmEnvelope | null {
+  if (!consent || !consent.marketing) return null;
 
-function serializeUtmStorage(utm: UtmParams, expiresAt: number): string {
-  const normalized: UtmParams = {};
-  for (const key of UTM_KEYS) {
-    const val = sanitizeUtmValue(utm[key]);
-    if (val) normalized[key] = val;
-  }
-  return JSON.stringify({ utm: normalized, expiresAt });
-}
+  const parsed = decodeJsonObject(raw);
+  if (!parsed) return null;
 
-function parseUtmStorage(
-  raw: string | null | undefined,
-  nowMs: number,
-  hasActiveCookie: boolean
-): { utm: UtmParams; expiresAt: number } | null {
-  if (!raw) return null;
-
-  try {
-    const decoded = raw.startsWith("%7B") ? decodeURIComponent(raw) : raw;
-    const parsed = JSON.parse(decoded) as Record<string, unknown>;
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return null;
-    }
-
-    if (
-      parsed.utm &&
-      typeof parsed.utm === "object" &&
-      !Array.isArray(parsed.utm) &&
-      typeof parsed.expiresAt === "number" &&
-      Number.isFinite(parsed.expiresAt)
-    ) {
-      if (nowMs >= parsed.expiresAt) {
-        return null;
-      }
-      const utm = normalizeUtmObject(parsed.utm as Record<string, unknown>);
-      return utm ? { utm, expiresAt: parsed.expiresAt } : null;
-    }
-
-    // Legacy untimestamped localStorage entry: keep only if the 30-day cookie is still alive.
-    if (!hasActiveCookie) {
-      return null;
-    }
-    const legacyUtm = normalizeUtmObject(parsed);
-    return legacyUtm ? { utm: legacyUtm, expiresAt: nowMs + UTM_TTL_MS } : null;
-  } catch {
+  if (
+    parsed.version !== UTM_ENVELOPE_VERSION ||
+    parsed.consentVersion !== CONSENT_SCHEMA_VERSION ||
+    typeof parsed.consentUpdatedAt !== "string" ||
+    typeof parsed.capturedAt !== "number" ||
+    !Number.isFinite(parsed.capturedAt) ||
+    typeof parsed.expiresAt !== "number" ||
+    !Number.isFinite(parsed.expiresAt) ||
+    !parsed.utm ||
+    typeof parsed.utm !== "object" ||
+    Array.isArray(parsed.utm)
+  ) {
     return null;
   }
+
+  // Must belong to the exact active consent instance (never revive pre-change/pre-consent UTM).
+  if (parsed.consentUpdatedAt !== consent.updatedAt) {
+    return null;
+  }
+
+  const consentUpdatedAtMs = Date.parse(consent.updatedAt);
+  const consentExpiresAtMs = Date.parse(consent.expiresAt);
+  if (!Number.isFinite(consentUpdatedAtMs) || !Number.isFinite(consentExpiresAtMs)) {
+    return null;
+  }
+
+  if (parsed.capturedAt < consentUpdatedAtMs) {
+    return null;
+  }
+
+  if (parsed.capturedAt > nowMs + CLOCK_SKEW_TOLERANCE_MS) {
+    return null;
+  }
+
+  if (parsed.expiresAt <= parsed.capturedAt) {
+    return null;
+  }
+
+  if (parsed.expiresAt - parsed.capturedAt > UTM_TTL_MS) {
+    return null;
+  }
+
+  if (parsed.expiresAt > consentExpiresAtMs) {
+    return null;
+  }
+
+  if (nowMs >= parsed.expiresAt) {
+    return null;
+  }
+
+  const utm = normalizeUtmObject(parsed.utm as Record<string, unknown>);
+  if (!utm) return null;
+
+  return {
+    version: UTM_ENVELOPE_VERSION,
+    consentVersion: CONSENT_SCHEMA_VERSION,
+    consentUpdatedAt: parsed.consentUpdatedAt,
+    capturedAt: parsed.capturedAt,
+    expiresAt: parsed.expiresAt,
+    utm,
+  };
 }
 
-function readUtmCookieFromDocument(): UtmParams | null {
-  if (typeof document === "undefined") return null;
+/**
+ * Parses `wm_utm` strictly as a valid v2 envelope bound to the provided v3 consent.
+ * Rejects legacy flat UTM formats and unlinked/expired envelopes.
+ */
+export function parseUtmCookie(
+  raw: string | undefined | null,
+  consent: CookieConsent | null,
+  nowMs: number = Date.now()
+): UtmParams | null {
+  const envelope = parseUtmEnvelopeForConsent(raw, consent, nowMs);
+  return envelope ? envelope.utm : null;
+}
+
+function readRawUtmCookie(): { available: boolean; raw: string | null } {
+  if (typeof document === "undefined") {
+    return { available: false, raw: null };
+  }
   try {
-    const cookieMatch = document.cookie
-      .split("; ")
+    const cookieString = document.cookie ?? "";
+    if (!cookieString) return { available: true, raw: null };
+    const match = cookieString
+      .split(";")
+      .map((entry) => entry.trim())
       .find((entry) => entry.startsWith(`${UTM_COOKIE_NAME}=`));
-    if (!cookieMatch) return null;
-    return parseUtmCookie(cookieMatch.slice(UTM_COOKIE_NAME.length + 1));
+    if (!match) return { available: true, raw: null };
+    return {
+      available: true,
+      raw: match.slice(UTM_COOKIE_NAME.length + 1),
+    };
   } catch {
-    return null;
+    return { available: false, raw: null };
   }
 }
 
-function writeUtmCookieToDocument(utm: UtmParams, maxAgeSeconds: number): void {
-  if (typeof document === "undefined" || typeof window === "undefined") return;
+function readRawUtmStorage(): { available: boolean; raw: string | null } {
+  if (typeof window === "undefined") {
+    return { available: false, raw: null };
+  }
   try {
-    const serialized = serializeUtmCookie(utm);
-    const isHttps = window.location.protocol === "https:";
-    const clampedMaxAge = Math.max(1, Math.min(UTM_COOKIE_MAX_AGE_SECONDS, Math.floor(maxAgeSeconds)));
+    const raw = window.localStorage.getItem(UTM_STORAGE_KEY);
+    return { available: true, raw };
+  } catch {
+    return { available: false, raw: null };
+  }
+}
+
+function writeUtmCookieToDocument(
+  envelope: StoredUtmEnvelope,
+  nowMs: number
+): void {
+  if (typeof document === "undefined" || typeof window === "undefined") return;
+  const maxAgeSeconds = Math.floor((envelope.expiresAt - nowMs) / 1000);
+  if (maxAgeSeconds <= 0) return;
+
+  try {
+    const serialized = serializeUtmCookie(envelope);
+    const isHttps = window.location?.protocol === "https:";
+    const clampedMaxAge = Math.max(
+      1,
+      Math.min(UTM_COOKIE_MAX_AGE_SECONDS, maxAgeSeconds)
+    );
     document.cookie = `${UTM_COOKIE_NAME}=${serialized}; path=/; max-age=${clampedMaxAge}; SameSite=Lax${
       isHttps ? "; Secure" : ""
     }`;
@@ -227,26 +356,10 @@ function writeUtmCookieToDocument(utm: UtmParams, maxAgeSeconds: number): void {
   }
 }
 
-function readUtmStorageEnvelope(nowMs: number, hasActiveCookie: boolean): StoredUtmEnvelope | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.localStorage.getItem(UTM_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = parseUtmStorage(raw, nowMs, hasActiveCookie);
-    if (!parsed) {
-      window.localStorage.removeItem(UTM_STORAGE_KEY);
-      return null;
-    }
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-function writeUtmStorageEnvelope(utm: UtmParams, expiresAt: number): void {
+function writeUtmStorageEnvelope(envelope: StoredUtmEnvelope): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(UTM_STORAGE_KEY, serializeUtmStorage(utm, expiresAt));
+    window.localStorage.setItem(UTM_STORAGE_KEY, serializeUtmEnvelope(envelope));
   } catch {
     // ignore storage error
   }
@@ -275,69 +388,280 @@ export function appendUtmToUrl(urlOrPath: string, utm: UtmParams | null): string
   }
 }
 
-export function readUtmFromBrowser(): UtmParams | null {
-  if (typeof window === "undefined") return null;
-
-  const nowMs = Date.now();
-  const fromCookie = readUtmCookieFromDocument();
-  const storageEnvelope = readUtmStorageEnvelope(nowMs, Boolean(fromCookie));
-
-  // True first-touch: keep the first valid attribution for the 30-day TTL.
-  // 1. Active first-party cookie (set by middleware or client)
-  if (fromCookie) {
-    if (!storageEnvelope) {
-      writeUtmStorageEnvelope(fromCookie, nowMs + UTM_TTL_MS);
-    }
-    return fromCookie;
-  }
-
-  // 2. Non-expired localStorage fallback (re-sync cookie with remaining TTL)
-  if (storageEnvelope) {
-    const remainingSeconds = Math.max(
-      1,
-      Math.floor((storageEnvelope.expiresAt - nowMs) / 1000)
-    );
-    writeUtmCookieToDocument(storageEnvelope.utm, remainingSeconds);
-    return storageEnvelope.utm;
-  }
-
-  // 3. No active attribution exists (first visit or prior 30-day window expired): capture from URL
-  const fromUrl = extractUtmFromSearchParams(
-    new URLSearchParams(window.location.search)
-  );
-  if (fromUrl) {
-    persistUtmInBrowser(fromUrl);
-    return fromUrl;
-  }
-
-  return null;
+export function clearUtmFromBrowser(): void {
+  clearUtmPersistence();
 }
 
-export function persistUtmInBrowser(utm: UtmParams | null): void {
-  if (typeof window === "undefined" || !hasAnyUtm(utm)) return;
-
-  const nowMs = Date.now();
-  const existingCookie = readUtmCookieFromDocument();
-  const existingStorage = readUtmStorageEnvelope(nowMs, Boolean(existingCookie));
-
-  // True first-touch: never overwrite an active non-expired attribution.
-  if (existingCookie) {
-    if (!existingStorage) {
-      writeUtmStorageEnvelope(existingCookie, nowMs + UTM_TTL_MS);
-    }
-    return;
+function readPersistedUtmEnvelope(
+  consent: CookieConsent,
+  nowMs: number
+): StoredUtmEnvelope | null {
+  const cookieState = readRawUtmCookie();
+  if (
+    !cookieState.available ||
+    typeof cookieState.raw !== "string" ||
+    cookieState.raw.length === 0
+  ) {
+    return null;
   }
 
-  if (existingStorage) {
-    const remainingSeconds = Math.max(
-      1,
-      Math.floor((existingStorage.expiresAt - nowMs) / 1000)
+  const cookieEnvelope = parseUtmEnvelopeForConsent(
+    cookieState.raw,
+    consent,
+    nowMs
+  );
+  if (!cookieEnvelope) {
+    return null;
+  }
+
+  const storageState = readRawUtmStorage();
+  if (!storageState.available) {
+    // localStorage technically unavailable -> accept verified v2 cookie envelope.
+    return cookieEnvelope;
+  }
+
+  if (typeof storageState.raw !== "string" || storageState.raw.length === 0) {
+    // localStorage is available, but `wm_utm` was removed -> fail-closed, never respawn.
+    return null;
+  }
+
+  const storageEnvelope = parseUtmEnvelopeForConsent(
+    storageState.raw,
+    consent,
+    nowMs
+  );
+  if (!storageEnvelope || !envelopesMatch(cookieEnvelope, storageEnvelope)) {
+    return null;
+  }
+
+  return cookieEnvelope;
+}
+
+/**
+ * Pure read-only lookup of existing persisted UTM attribution in the browser.
+ *
+ * UTM-02 contract:
+ * - Strictly separated from URL capture (`captureUtmFromCurrentUrl`).
+ * - Requires verified v3 marketing consent and inactive marketing runtime denial lock.
+ * - Rejects historical flat cookies and envelopes from previous consents.
+ * - Never writes, respawns, or extends TTL.
+ * - Never falls back to unpersisted URL query params.
+ */
+export function readUtmFromBrowser(nowMs: number = Date.now()): UtmParams | null {
+  if (typeof window === "undefined") return null;
+
+  if (!hasMarketingConsentForUtm(nowMs)) {
+    return null;
+  }
+
+  const consent = readCookieConsent(nowMs);
+  if (!consent || !consent.marketing) {
+    return null;
+  }
+
+  const envelope = readPersistedUtmEnvelope(consent, nowMs);
+  return envelope ? envelope.utm : null;
+}
+
+/**
+ * Persists first-touch UTM strictly as a versioned v2 envelope bound to the current v3 consent.
+ * - Never writes before valid marketing consent.
+ * - Never respawns deleted cookie/storage entries.
+ * - Never overwrites an active unexpired envelope for the current consent or extends its TTL.
+ * - Caps expiration at `min(now + 30 days, consent.expiresAt)`.
+ * - Verifies persistence via re-read before returning `true`.
+ */
+export function persistUtmInBrowser(
+  utm: UtmParams | null,
+  nowMs: number = Date.now()
+): boolean {
+  if (typeof window === "undefined" || !hasAnyUtm(utm)) return false;
+
+  if (!hasMarketingConsentForUtm(nowMs)) {
+    return false;
+  }
+
+  const consent = readCookieConsent(nowMs);
+  if (!consent || !consent.marketing) {
+    return false;
+  }
+
+  // Preserve existing valid first-touch attribution for this consent without renewing TTL.
+  if (readPersistedUtmEnvelope(consent, nowMs)) {
+    return true;
+  }
+
+  const consentExpiresAtMs = Date.parse(consent.expiresAt);
+  if (!Number.isFinite(consentExpiresAtMs) || consentExpiresAtMs <= nowMs) {
+    return false;
+  }
+
+  const expiresAt = Math.min(nowMs + UTM_TTL_MS, consentExpiresAtMs);
+  if (expiresAt <= nowMs) {
+    return false;
+  }
+
+  const normalized = normalizeUtmObject(utm as Record<string, unknown>);
+  if (!normalized) return false;
+
+  const envelope: StoredUtmEnvelope = {
+    version: UTM_ENVELOPE_VERSION,
+    consentVersion: CONSENT_SCHEMA_VERSION,
+    consentUpdatedAt: consent.updatedAt,
+    capturedAt: nowMs,
+    expiresAt,
+    utm: normalized,
+  };
+
+  writeUtmCookieToDocument(envelope, nowMs);
+  writeUtmStorageEnvelope(envelope);
+
+  const verified = readPersistedUtmEnvelope(consent, nowMs);
+  return Boolean(verified && envelopesMatch(verified, envelope));
+}
+
+/**
+ * Explicitly captures `?utm_*` parameters from the current page URL ONLY after valid v3
+ * marketing consent exists, persists them as a v2 envelope bound to the current consent,
+ * and returns ONLY verified persisted attribution (never unpersisted fallback).
+ */
+export function captureUtmFromCurrentUrl(
+  nowMs: number = Date.now()
+): UtmParams | null {
+  if (typeof window === "undefined") return null;
+
+  if (!hasMarketingConsentForUtm(nowMs)) {
+    return null;
+  }
+
+  const consent = readCookieConsent(nowMs);
+  if (!consent || !consent.marketing) {
+    return null;
+  }
+
+  const existing = readPersistedUtmEnvelope(consent, nowMs);
+  if (existing) {
+    return existing.utm;
+  }
+
+  let fromUrl: UtmParams | null = null;
+  try {
+    fromUrl = extractUtmFromSearchParams(
+      new URLSearchParams(window.location?.search ?? "")
     );
-    writeUtmCookieToDocument(existingStorage.utm, remainingSeconds);
-    return;
+  } catch {
+    return null;
   }
 
-  const expiresAt = nowMs + UTM_TTL_MS;
-  writeUtmCookieToDocument(utm, UTM_COOKIE_MAX_AGE_SECONDS);
-  writeUtmStorageEnvelope(utm, expiresAt);
+  if (!fromUrl) {
+    return null;
+  }
+
+  const persisted = persistUtmInBrowser(fromUrl, nowMs);
+  if (!persisted) {
+    return null;
+  }
+
+  return readUtmFromBrowser(nowMs);
+}
+
+/**
+ * UTM-04 submit-time guard for client registration form:
+ * Strips any stale `utm_*` hidden inputs from `formData`, freshly re-verifies v3 consent,
+ * runtime denial lock, and persisted v2 UTM envelope, and sets `utm_*` ONLY when valid.
+ * Never touches `fullName`, `email`, `password`, `referralSource`, `termsAccepted`, or `nextPath`.
+ */
+export function applyVerifiedUtmToFormData(
+  formData: FormData,
+  nowMs: number = Date.now()
+): UtmParams | null {
+  for (const key of UTM_KEYS) {
+    formData.delete(key);
+  }
+
+  const verifiedUtm = readUtmFromBrowser(nowMs);
+  if (!verifiedUtm) {
+    return null;
+  }
+
+  for (const key of UTM_KEYS) {
+    const val = verifiedUtm[key];
+    if (val) {
+      formData.set(key, val);
+    }
+  }
+
+  return verifiedUtm;
+}
+
+/**
+ * UTM-01 server-side registration attribution verifier (shared by Server Action & tests):
+ * - NEVER recovers UTM from `wm_utm` cookie when the client submission omits UTM.
+ * - Requires a valid unexpired v3 marketing consent cookie.
+ * - Requires the explicitly submitted `formUtm` to match a valid v2 `wm_utm` cookie envelope
+ *   bound to that exact active consent instance.
+ * - Returns `{}` on any missing, legacy, expired, or mismatched data without failing signup.
+ */
+export function resolveVerifiedServerRegistrationUtm(params: {
+  consentCookieRaw: string | undefined | null;
+  utmCookieRaw: string | undefined | null;
+  formUtm: UtmParams | Record<string, unknown> | null | undefined;
+  nowMs?: number;
+}): UtmParams {
+  const nowMs = params.nowMs ?? Date.now();
+  const consent = parseCookieConsent(params.consentCookieRaw, nowMs);
+  if (!consent || !consent.marketing) {
+    return {};
+  }
+
+  const submittedUtm =
+    params.formUtm && typeof params.formUtm === "object" && !Array.isArray(params.formUtm)
+      ? normalizeUtmObject(params.formUtm as Record<string, unknown>)
+      : null;
+
+  // UTM-01: Absence of UTM in the submitted request MUST mean no attribution is stored.
+  if (!submittedUtm) {
+    return {};
+  }
+
+  const cookieEnvelope = parseUtmEnvelopeForConsent(
+    params.utmCookieRaw,
+    consent,
+    nowMs
+  );
+  if (!cookieEnvelope) {
+    return {};
+  }
+
+  if (!utmEquals(submittedUtm, cookieEnvelope.utm)) {
+    return {};
+  }
+
+  return cookieEnvelope.utm;
+}
+
+/**
+ * UTM-03 Google OAuth callback attribution parameters (shared by callback route & tests):
+ * Automatic UTM attribution is deferred for Google OAuth in this release (`p_utm_* = null`),
+ * while preserving the voluntary `referral_source` survey field.
+ */
+export function resolveGoogleCallbackAttributionParams(
+  searchParams: URLSearchParams
+): {
+  p_utm_source: null;
+  p_utm_medium: null;
+  p_utm_campaign: null;
+  p_utm_content: null;
+  p_referral_source: ReferralSource | null;
+} {
+  const referralSource = sanitizeReferralSource(
+    searchParams.get("referral_source")
+  );
+  return {
+    p_utm_source: null,
+    p_utm_medium: null,
+    p_utm_campaign: null,
+    p_utm_content: null,
+    p_referral_source: referralSource ?? null,
+  };
 }

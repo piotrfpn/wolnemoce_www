@@ -5,14 +5,9 @@ import { getSafeNextPath } from "@/lib/safeNextPath";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
-  extractUtmFromSearchParams,
   GOOGLE_SIGNUP_UTM_HASH_PARAM,
-  parseUtmCookie,
-  sanitizeReferralSource,
+  resolveGoogleCallbackAttributionParams,
   serializeGoogleSignupUtm,
-  serializeUtmJson,
-  UTM_COOKIE_MAX_AGE_SECONDS,
-  UTM_COOKIE_NAME,
 } from "@/lib/utm";
 
 export async function GET(request: NextRequest) {
@@ -62,10 +57,6 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  const utmFromUrl = extractUtmFromSearchParams(requestUrl.searchParams);
-  const utmFromCookie = parseUtmCookie(
-    request.cookies.get(UTM_COOKIE_NAME)?.value
-  );
   const user = data.user;
 
   if (user && data.session && requestUrl.searchParams.has(GOOGLE_SIGNUP_UTM_HASH_PARAM)) {
@@ -75,16 +66,15 @@ export async function GET(request: NextRequest) {
       if (snapshotHash === requestUrl.searchParams.get(GOOGLE_SIGNUP_UTM_HASH_PARAM)) {
         // The RPC matches the hash against the original redirect and PKCE flow recorded by Auth.
         const proofHash = createHash("sha256").update(`${code}:${snapshotHash}`).digest("hex");
-        const referralSource = sanitizeReferralSource(requestUrl.searchParams.get("referral_source"));
+        // UTM-03: Pass p_utm_* = null (deferred for Google OAuth) while preserving p_referral_source.
+        const attributionParams = resolveGoogleCallbackAttributionParams(
+          requestUrl.searchParams
+        );
         const { error: attributionError } = await createAdminClient()
           .rpc("finalize_google_signup_attribution", {
             p_user_id: user.id,
             p_signup_proof_sha256: proofHash,
-            p_utm_source: utmFromUrl?.utm_source ?? null,
-            p_utm_medium: utmFromUrl?.utm_medium ?? null,
-            p_utm_campaign: utmFromUrl?.utm_campaign ?? null,
-            p_utm_content: utmFromUrl?.utm_content ?? null,
-            p_referral_source: referralSource ?? null,
+            ...attributionParams,
           })
           .abortSignal(AbortSignal.timeout(1500));
         if (attributionError) {
@@ -96,17 +86,5 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  const response = NextResponse.redirect(new URL(redirectPath, request.url));
-
-  if (!utmFromCookie && utmFromUrl) {
-    response.cookies.set(UTM_COOKIE_NAME, serializeUtmJson(utmFromUrl), {
-      path: "/",
-      maxAge: UTM_COOKIE_MAX_AGE_SECONDS,
-      sameSite: "lax",
-      httpOnly: false,
-      secure: process.env.NODE_ENV === "production",
-    });
-  }
-
-  return response;
+  return NextResponse.redirect(new URL(redirectPath, request.url));
 }

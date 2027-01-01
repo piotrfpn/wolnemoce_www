@@ -5,14 +5,18 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 import GoogleOAuthButton from "@/components/auth/GoogleOAuthButton";
 import InAppBrowserNotice from "@/components/auth/InAppBrowserNotice";
-import { trackAnalyticsEvent } from "@/lib/analytics";
+import {
+  CONSENT_CHANGED_EVENT,
+  trackAnalyticsEvent,
+} from "@/lib/analytics";
 import {
   detectInAppBrowser,
   type InAppBrowserInfo,
 } from "@/lib/inAppBrowser";
 import { getSafeNextPath } from "@/lib/safeNextPath";
 import {
-  appendUtmToUrl,
+  applyVerifiedUtmToFormData,
+  captureUtmFromCurrentUrl,
   readUtmFromBrowser,
   type UtmParams,
 } from "@/lib/utm";
@@ -55,11 +59,30 @@ export default function RegisterFormClient({
   });
 
   useEffect(() => {
-    setUtm(readUtmFromBrowser());
+    setUtm(captureUtmFromCurrentUrl() ?? readUtmFromBrowser());
     setInAppBrowser(detectInAppBrowser());
-  }, []);
 
-  const loginHrefWithUtm = appendUtmToUrl(loginHref, utm);
+    function syncUtmWithConsent() {
+      setUtm(readUtmFromBrowser());
+    }
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === "visible") {
+        syncUtmWithConsent();
+      }
+    }
+
+    window.addEventListener(CONSENT_CHANGED_EVENT, syncUtmWithConsent);
+    window.addEventListener("storage", syncUtmWithConsent);
+    window.addEventListener("focus", syncUtmWithConsent);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      window.removeEventListener(CONSENT_CHANGED_EVENT, syncUtmWithConsent);
+      window.removeEventListener("storage", syncUtmWithConsent);
+      window.removeEventListener("focus", syncUtmWithConsent);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,6 +97,11 @@ export default function RegisterFormClient({
     setIsSubmitting(true);
 
     const formData = new FormData(event.currentTarget);
+    // UTM-04: Re-verify consent v3, runtime denial lock, and persisted v2 UTM directly
+    // before submit; strip any stale React-state UTM fields when invalid.
+    const verifiedUtm = applyVerifiedUtmToFormData(formData);
+    setUtm(verifiedUtm);
+
     const result = await registerUser(formData);
 
     if (result.error) {
@@ -272,7 +300,7 @@ export default function RegisterFormClient({
 
       <p className="mt-6 text-center text-sm text-slate-500">
         {labels.alreadyHaveAccount}{" "}
-        <Link href={loginHrefWithUtm} className="font-semibold text-[#1a5f3c] no-underline">
+        <Link href={loginHref} className="font-semibold text-[#1a5f3c] no-underline">
           {labels.loginLink}
         </Link>
       </p>

@@ -1,15 +1,13 @@
 "use server";
 
 import { cookies, headers } from "next/headers";
+import { CONSENT_COOKIE_NAME } from "@/lib/analytics";
 import { sendAdminPushNotification } from "@/lib/push/adminPush";
 import { createClient } from "@/lib/supabase/server";
 import {
-  hasAnyUtm,
-  parseUtmCookie,
+  resolveVerifiedServerRegistrationUtm,
   sanitizeReferralSource,
-  sanitizeUtmValue,
   UTM_COOKIE_NAME,
-  type UtmParams,
 } from "@/lib/utm";
 
 export type RegisterActionResult = {
@@ -68,14 +66,16 @@ export async function registerUser(
 
   const origin = await getOrigin();
   const cookieStore = await cookies();
-  const cookieUtm = parseUtmCookie(cookieStore.get(UTM_COOKIE_NAME)?.value);
-  const formUtm: UtmParams = {
-    utm_source: sanitizeUtmValue(getValue(formData, "utm_source")),
-    utm_medium: sanitizeUtmValue(getValue(formData, "utm_medium")),
-    utm_campaign: sanitizeUtmValue(getValue(formData, "utm_campaign")),
-    utm_content: sanitizeUtmValue(getValue(formData, "utm_content")),
-  };
-  const utm: UtmParams = cookieUtm ?? (hasAnyUtm(formUtm) ? formUtm : {});
+  const utm = resolveVerifiedServerRegistrationUtm({
+    consentCookieRaw: cookieStore.get(CONSENT_COOKIE_NAME)?.value,
+    utmCookieRaw: cookieStore.get(UTM_COOKIE_NAME)?.value,
+    formUtm: {
+      utm_source: getValue(formData, "utm_source"),
+      utm_medium: getValue(formData, "utm_medium"),
+      utm_campaign: getValue(formData, "utm_campaign"),
+      utm_content: getValue(formData, "utm_content"),
+    },
+  });
 
   const referralSource = sanitizeReferralSource(getValue(formData, "referralSource"));
   const userMetadata: Record<string, string> = {

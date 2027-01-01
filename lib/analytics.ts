@@ -1,10 +1,16 @@
 export const CONSENT_COOKIE_NAME = "wm_cookie_consent";
 export const CONSENT_STORAGE_KEY = "wm_cookie_consent";
-export const CONSENT_SCHEMA_VERSION = 2 as const;
+// Version 3 extends the Marketing consent scope to explicitly cover first-party UTM
+// campaign attribution alongside optional Meta Pixel, invalidating pre-UTM v2 consents.
+export const CONSENT_SCHEMA_VERSION = 3 as const;
 export const CONSENT_MAX_AGE_SECONDS = 60 * 60 * 24 * 180; // 180 days
 export const CONSENT_TTL_MS = CONSENT_MAX_AGE_SECONDS * 1000;
 export const MAX_SAFE_TIMEOUT_MS = 2_147_483_647; // Max 32-bit signed setTimeout delay (~24.85 days)
 export const OPEN_COOKIE_SETTINGS_EVENT = "wm:open-cookie-settings";
+export const CONSENT_CHANGED_EVENT = "wm:cookie-consent-changed";
+
+const UTM_COOKIE_KEY = "wm_utm";
+const UTM_STORAGE_KEY_INTERNAL = "wm_utm";
 
 const CLOCK_SKEW_TOLERANCE_MS = 5 * 60 * 1000; // 5 minutes
 const GA_SCRIPT_ELEMENT_ID = "wm-ga-gtag-script";
@@ -342,6 +348,75 @@ export function serializeCookieConsent(consent: CookieConsent): string {
 }
 
 /**
+ * Client-side fail-closed check for whether first-party UTM marketing attribution is allowed.
+ * Independent of `marketingProviderActive` (which tracks Meta Pixel activation only).
+ */
+export function hasMarketingConsentForUtm(nowMs: number = Date.now()): boolean {
+  if (typeof window === "undefined") return false;
+  if (getRuntimeDenialLock().marketing) {
+    return false;
+  }
+  const consent = readCookieConsent(nowMs);
+  return Boolean(consent && consent.marketing);
+}
+
+/**
+ * Server-side defense-in-depth check of the `wm_cookie_consent` cookie for UTM attribution.
+ * Note: server code cannot inspect browser localStorage or in-memory runtime denial locks;
+ * client-side fail-closed gating remains the primary enforcement layer.
+ */
+export function hasServerMarketingConsentForUtm(
+  rawConsentCookie: string | undefined | null,
+  nowMs: number = Date.now()
+): boolean {
+  const parsed = parseCookieConsent(rawConsentCookie, nowMs);
+  return Boolean(parsed && parsed.marketing);
+}
+
+export function notifyConsentChanged(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.dispatchEvent(new CustomEvent(CONSENT_CHANGED_EVENT));
+  } catch {
+    // ignore in restricted environments
+  }
+}
+
+/**
+ * Selectively clears ONLY `wm_utm` from cookie and localStorage.
+ * Never touches session cookies, `wm_locale`, `wm_cookie_consent`, or `rfq_draft_*`.
+ */
+export function clearUtmPersistence(): void {
+  if (typeof document !== "undefined") {
+    try {
+      const hostname =
+        typeof window !== "undefined" ? window.location?.hostname ?? "" : "";
+      const isHttps =
+        typeof window !== "undefined" && window.location?.protocol === "https:";
+      const domains = getCandidateCookieDomains(hostname);
+
+      for (const domain of domains) {
+        const domainAttr = domain ? `; domain=${domain}` : "";
+        document.cookie = `${UTM_COOKIE_KEY}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0; SameSite=Lax${domainAttr}`;
+        if (isHttps) {
+          document.cookie = `${UTM_COOKIE_KEY}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0; SameSite=Lax; Secure${domainAttr}`;
+        }
+      }
+    } catch {
+      // ignore cookie deletion errors
+    }
+  }
+
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.removeItem(UTM_STORAGE_KEY_INTERNAL);
+    } catch {
+      // ignore storage deletion errors
+    }
+  }
+}
+
+/**
  * Selectively removes ONLY `wm_cookie_consent` from cookie and localStorage.
  * Never touches session cookies, `wm_locale`, `wm_utm`, or `rfq_draft_*`.
  */
@@ -463,6 +538,7 @@ export function saveCookieConsent(
   }
   if (!requested.marketing) {
     clearCookiesByCategory("marketing");
+    clearUtmPersistence();
   }
 
   const effectiveForRuntime = persisted ? verified : null;
@@ -475,6 +551,7 @@ export function saveCookieConsent(
       : effectiveForRuntime
   );
   applyMetaConsent(!requested.marketing ? null : effectiveForRuntime);
+  notifyConsentChanged();
 
   return {
     persisted,
@@ -498,7 +575,7 @@ function isAnalyticsCookieName(name: string): boolean {
 }
 
 function isMarketingCookieName(name: string): boolean {
-  return name === "_fbp" || name === "_fbc";
+  return name === "_fbp" || name === "_fbc" || name === UTM_COOKIE_KEY;
 }
 
 function getCandidateCookieDomains(hostname: string): string[] {
@@ -921,6 +998,7 @@ export function revokeMetaPixel(nowMs: number = Date.now()): void {
 
   applyMetaConsent(null);
   clearCookiesByCategory("marketing");
+  clearUtmPersistence();
 }
 
 /**
@@ -1142,6 +1220,12 @@ export function syncConsentRuntime(
       revokeMetaPixel(nowMs);
       metaRevoked = true;
     }
+  }
+
+  // UTM attribution runs independently of Meta Pixel activation:
+  // if valid marketing consent is absent, revoked, expired, or runtime-locked, clean `wm_utm`.
+  if (!verified?.marketing || getRuntimeDenialLock().marketing) {
+    clearUtmPersistence();
   }
 
   return {

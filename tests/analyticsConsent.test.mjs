@@ -512,14 +512,11 @@ test("CONS-02A: Failed refusal save when writes are blocked but deletion works s
     assert.equal(env.cookies.has(CONSENT_COOKIE_NAME), false);
     assert.equal(env.storage.has(CONSENT_STORAGE_KEY), false);
 
-    // Other cookies & storage entries MUST remain untouched
+    // Other cookies & storage entries MUST remain untouched; `wm_utm` is cleared on marketing refusal (SEC.2.1B.2)
     assert.equal(env.cookies.get("sb-demo-auth-token"), "session-val");
     assert.equal(env.cookies.get("wm_locale"), "de");
-    assert.equal(env.cookies.get("wm_utm"), "%7B%22utm_source%22%3A%22fb%22%7D");
-    assert.equal(
-      env.storage.get("wm_utm"),
-      '{"utm":{"utm_source":"fb"},"expiresAt":9999999999999}'
-    );
+    assert.equal(env.cookies.has("wm_utm"), false);
+    assert.equal(env.storage.has("wm_utm"), false);
 
     // Full manual page reload: in-memory lock is gone, yet scripts DO NOT reactivate!
     simulateFreshPageMount(env);
@@ -1329,13 +1326,12 @@ test("7. Consent revocation after full load: stops events, selectively cleans co
     assert.equal(env.getReloadCount(), 0);
     assert.equal(env.mockWindow["ga-disable-G-REVOKE1"], true);
 
-    for (const removed of ["_ga", "_ga_ABC123", "_gid", "_gat", "_fbp", "_fbc"]) {
+    for (const removed of ["_ga", "_ga_ABC123", "_gid", "_gat", "_fbp", "_fbc", "wm_utm"]) {
       assert.equal(env.cookies.has(removed), false, `Expected ${removed} to be cleared`);
     }
 
     assert.equal(env.cookies.get("sb-proj-auth-token"), "session-secret");
     assert.equal(env.cookies.get("wm_locale"), "en");
-    assert.equal(env.cookies.get("wm_utm"), "%7B%22utm_source%22%3A%22google%22%7D");
     assert.ok(env.cookies.has(CONSENT_COOKIE_NAME));
 
     const recentFbq = env.mockWindow.fbq.queue
@@ -1448,9 +1444,20 @@ test("10. Corrupted consent payloads and tampered TTLs are rejected (fail-closed
       updatedAt: "2027-01-01T00:00:00.000Z",
       expiresAt: "2027-06-01T00:00:00.000Z",
     }),
-    // Missing provider activation booleans
+    // Pre-UTM v2 scope must be rejected so historical consents never auto-enable UTM
     JSON.stringify({
       version: 2,
+      necessary: true,
+      analytics: true,
+      marketing: true,
+      analyticsProviderActive: true,
+      marketingProviderActive: true,
+      updatedAt: "2027-01-01T00:00:00.000Z",
+      expiresAt: "2027-06-01T00:00:00.000Z",
+    }),
+    // Missing provider activation booleans
+    JSON.stringify({
+      version: CONSENT_SCHEMA_VERSION,
       necessary: true,
       analytics: true,
       marketing: true,
@@ -1458,7 +1465,7 @@ test("10. Corrupted consent payloads and tampered TTLs are rejected (fail-closed
       expiresAt: "2027-06-01T00:00:00.000Z",
     }),
     JSON.stringify({
-      version: 2,
+      version: CONSENT_SCHEMA_VERSION,
       necessary: false,
       analytics: true,
       marketing: true,
@@ -1469,7 +1476,7 @@ test("10. Corrupted consent payloads and tampered TTLs are rejected (fail-closed
     }),
     // Tampered 10-year TTL
     JSON.stringify({
-      version: 2,
+      version: CONSENT_SCHEMA_VERSION,
       necessary: true,
       analytics: true,
       marketing: true,
@@ -1480,7 +1487,7 @@ test("10. Corrupted consent payloads and tampered TTLs are rejected (fail-closed
     }),
     // expiresAt before updatedAt
     JSON.stringify({
-      version: 2,
+      version: CONSENT_SCHEMA_VERSION,
       necessary: true,
       analytics: true,
       marketing: true,
@@ -1491,7 +1498,7 @@ test("10. Corrupted consent payloads and tampered TTLs are rejected (fail-closed
     }),
     // Future updatedAt beyond skew tolerance
     JSON.stringify({
-      version: 2,
+      version: CONSENT_SCHEMA_VERSION,
       necessary: true,
       analytics: true,
       marketing: true,
@@ -1733,7 +1740,7 @@ test("15. All 7 locales exist with UTF-8 (no BOM / no mojibake), saveError copy,
   assert.match(legacyLayoutSource, /<AnalyticsAndConsent\s*\/>/);
 });
 
-test("16. Auth session cookies, wm_locale, wm_utm, and RFQ sessionStorage remain untouched by consent revocation", () => {
+test("16. Auth session cookies, wm_locale, and RFQ sessionStorage remain untouched while marketing revocation clears wm_utm", () => {
   const env = createMockBrowserEnv();
   const sessionStore = new Map([["rfq_draft_offer-42", '{"message":"test"}']]);
   env.mockWindow.sessionStorage = {
@@ -1761,16 +1768,12 @@ test("16. Auth session cookies, wm_locale, wm_utm, and RFQ sessionStorage remain
     revokeGoogleAnalytics("G-TEST", null);
     revokeMetaPixel();
 
-    for (const removed of ["_ga", "_ga_XYZ", "_gid", "_gat", "_fbp", "_fbc"]) {
+    for (const removed of ["_ga", "_ga_XYZ", "_gid", "_gat", "_fbp", "_fbc", "wm_utm"]) {
       assert.equal(env.cookies.has(removed), false, `Expected ${removed} removed`);
     }
+    assert.equal(env.storage.has("wm_utm"), false);
     assert.equal(env.cookies.get("sb-demo-auth-token.0"), "jwt-part-0");
     assert.equal(env.cookies.get("wm_locale"), "zh");
-    assert.equal(env.cookies.get("wm_utm"), "%7B%22utm_source%22%3A%22linkedin%22%7D");
-    assert.equal(
-      env.storage.get("wm_utm"),
-      '{"utm":{"utm_source":"linkedin"},"expiresAt":9999999999999}'
-    );
     assert.equal(sessionStore.get("rfq_draft_offer-42"), '{"message":"test"}');
   } finally {
     env.cleanup();

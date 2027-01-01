@@ -1,12 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
-import {
-  extractUtmFromSearchParams,
-  parseUtmCookie,
-  serializeUtmJson,
-  UTM_COOKIE_MAX_AGE_SECONDS,
-  UTM_COOKIE_NAME,
-} from "@/lib/utm";
 
 const protectedPrefixes = ["/panel", "/admin"];
 
@@ -50,18 +43,6 @@ export async function middleware(request: NextRequest) {
   }
 
   const { response, user } = await updateSession(request);
-
-  const existingUtm = parseUtmCookie(request.cookies.get(UTM_COOKIE_NAME)?.value);
-  const incomingUtm = extractUtmFromSearchParams(request.nextUrl.searchParams);
-  if (!existingUtm && incomingUtm) {
-    response.cookies.set(UTM_COOKIE_NAME, serializeUtmJson(incomingUtm), {
-      path: "/",
-      maxAge: UTM_COOKIE_MAX_AGE_SECONDS,
-      sameSite: "lax",
-      httpOnly: false,
-      secure: process.env.NODE_ENV === "production",
-    });
-  }
 
   const isProtectedRoute = protectedPrefixes.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)

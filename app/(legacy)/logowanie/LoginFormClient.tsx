@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 import GoogleOAuthButton from "@/components/auth/GoogleOAuthButton";
 import InAppBrowserNotice from "@/components/auth/InAppBrowserNotice";
+import { CONSENT_CHANGED_EVENT } from "@/lib/analytics";
 import {
   defaultLocale,
   getLocalizedPath,
@@ -17,7 +18,7 @@ import {
 import { getSafeNextPath } from "@/lib/safeNextPath";
 import { createClient } from "@/lib/supabase/client";
 import {
-  appendUtmToUrl,
+  captureUtmFromCurrentUrl,
   readUtmFromBrowser,
   type UtmParams,
 } from "@/lib/utm";
@@ -60,11 +61,30 @@ export default function LoginFormClient({
   });
 
   useEffect(() => {
-    setUtm(readUtmFromBrowser());
+    setUtm(captureUtmFromCurrentUrl() ?? readUtmFromBrowser());
     setInAppBrowser(detectInAppBrowser());
-  }, []);
 
-  const registerHrefWithUtm = appendUtmToUrl(registerHref, utm);
+    function syncUtmWithConsent() {
+      setUtm(readUtmFromBrowser());
+    }
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === "visible") {
+        syncUtmWithConsent();
+      }
+    }
+
+    window.addEventListener(CONSENT_CHANGED_EVENT, syncUtmWithConsent);
+    window.addEventListener("storage", syncUtmWithConsent);
+    window.addEventListener("focus", syncUtmWithConsent);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      window.removeEventListener(CONSENT_CHANGED_EVENT, syncUtmWithConsent);
+      window.removeEventListener("storage", syncUtmWithConsent);
+      window.removeEventListener("focus", syncUtmWithConsent);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -121,7 +141,7 @@ export default function LoginFormClient({
           <p className="mt-1.5 text-xs text-red-700/90">
             {labels.noAccount}{" "}
             <Link
-              href={registerHrefWithUtm}
+              href={registerHref}
               className="font-bold text-red-800 underline underline-offset-2 hover:text-red-950"
             >
               {labels.createAccount}
@@ -188,7 +208,7 @@ export default function LoginFormClient({
         </button>
 
         <Link
-          href={registerHrefWithUtm}
+          href={registerHref}
           className="inline-flex w-full items-center justify-center rounded-xl border-2 border-[#1a5f3c] bg-white px-4 py-3 text-center text-sm font-bold text-[#1a5f3c] no-underline transition hover:-translate-y-0.5 hover:bg-[#1a5f3c] hover:text-white hover:shadow-md"
         >
           {labels.createAccount}

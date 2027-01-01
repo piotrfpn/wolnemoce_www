@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   consentRequiresFreshActivationApproval,
+  notifyConsentChanged,
   OPEN_COOKIE_SETTINGS_EVENT,
   readCookieConsent,
   resolveCrossTabConsentUpdate,
@@ -20,6 +21,7 @@ import {
   isSupportedLocale,
   type Locale,
 } from "@/lib/i18n/config";
+import { captureUtmFromCurrentUrl } from "@/lib/utm";
 
 type AnalyticsAndConsentProps = {
   locale?: Locale;
@@ -51,13 +53,13 @@ const BANNER_COPY: Record<Locale, BannerCopy> = {
   pl: {
     title: "Pliki cookies i prywatność",
     descriptionBoth:
-      "Używamy niezbędnych cookies do działania portalu oraz — wyłącznie za Twoją zgodą — opcjonalnych cookies analitycznych (Google Analytics 4) i marketingowych (Meta Pixel).",
+      "Używamy niezbędnych cookies do działania portalu oraz — wyłącznie za Twoją zgodą — opcjonalnych cookies analitycznych (Google Analytics 4) i marketingowych (własna atrybucja kampanii UTM oraz Meta Pixel).",
     descriptionGaOnly:
-      "Używamy niezbędnych cookies do działania portalu oraz — wyłącznie za Twoją zgodą — opcjonalnych cookies analitycznych (Google Analytics 4). Narzędzia marketingowe (Meta Pixel) są obecnie nieaktywne.",
+      "Używamy niezbędnych cookies do działania portalu oraz — wyłącznie za Twoją zgodą — opcjonalnych cookies analitycznych (Google Analytics 4) i własnej atrybucji kampanii (UTM). Zewnętrzne narzędzie Meta Pixel jest obecnie nieaktywne.",
     descriptionMetaOnly:
-      "Używamy niezbędnych cookies do działania portalu oraz — wyłącznie za Twoją zgodą — opcjonalnych cookies marketingowych (Meta Pixel). Narzędzia analityczne (Google Analytics 4) są obecnie nieaktywne.",
+      "Używamy niezbędnych cookies do działania portalu oraz — wyłącznie za Twoją zgodą — opcjonalnej atrybucji kampanii (UTM) i Meta Pixel. Narzędzie analityczne Google Analytics 4 jest obecnie nieaktywne.",
     descriptionInactive:
-      "Używamy niezbędnych cookies do działania portalu. Opcjonalne narzędzia analityczne (Google Analytics 4) i marketingowe (Meta Pixel) są obecnie nieaktywne i mogą być uruchamiane wyłącznie po ich włączeniu oraz wyrażeniu Twojej zgody.",
+      "Używamy niezbędnych cookies do działania portalu oraz — wyłącznie za Twoją zgodą — własnej atrybucji źródła kampanii (UTM). Zewnętrzne narzędzia Google Analytics 4 i Meta Pixel są obecnie nieaktywne i mogą być uruchamiane dopiero po ich włączeniu oraz wyrażeniu nowej zgody.",
     policyLink: "Polityka cookies",
     acceptAll: "Akceptuj wszystkie",
     necessaryOnly: "Tylko niezbędne",
@@ -71,24 +73,24 @@ const BANNER_COPY: Record<Locale, BannerCopy> = {
       "Uruchamiane wyłącznie po wyrażeniu zgody — pomagają mierzyć ruch i ulepszać portal.",
     analyticsDescInactive:
       "Obecnie nieaktywne. Po włączeniu i wyrażeniu zgody pomagają mierzyć ruch i ulepszać portal.",
-    marketingLabel: "Marketingowe (Meta Pixel)",
+    marketingLabel: "Marketingowe (UTM / Meta Pixel)",
     marketingDescActive:
-      "Uruchamiane wyłącznie po wyrażeniu zgody — pozwalają mierzyć skuteczność kampanii na Facebooku i Instagramie.",
+      "Wyłącznie za Twoją zgodą: własna atrybucja źródła kampanii (UTM) oraz Meta Pixel do pomiaru skuteczności kampanii na Facebooku i Instagramie.",
     marketingDescInactive:
-      "Obecnie nieaktywne. Po włączeniu i wyrażeniu zgody pozwalają mierzyć skuteczność kampanii na Facebooku i Instagramie.",
+      "Wyłącznie za Twoją zgodą: własna atrybucja źródła kampanii (UTM) przy pozyskiwaniu kont. Zewnętrzny Meta Pixel jest obecnie nieaktywny i nie zbiera danych.",
     saveError:
       "Nie udało się zapisać ustawień cookies w przeglądarce (np. z powodu blokady plików cookies). Opcjonalne narzędzia pozostają wyłączone w tej karcie.",
   },
   en: {
     title: "Cookies & privacy",
     descriptionBoth:
-      "We use essential cookies to run the portal and — strictly with your consent — optional analytics (Google Analytics 4) and marketing cookies (Meta Pixel).",
+      "We use essential cookies to run the portal and — strictly with your consent — optional analytics (Google Analytics 4) and marketing tools (first-party UTM campaign attribution and Meta Pixel).",
     descriptionGaOnly:
-      "We use essential cookies to run the portal and — strictly with your consent — optional analytics cookies (Google Analytics 4). Marketing tools (Meta Pixel) are currently inactive.",
+      "We use essential cookies to run the portal and — strictly with your consent — optional analytics (Google Analytics 4) and first-party UTM campaign attribution. External Meta Pixel is currently inactive.",
     descriptionMetaOnly:
-      "We use essential cookies to run the portal and — strictly with your consent — optional marketing cookies (Meta Pixel). Analytics tools (Google Analytics 4) are currently inactive.",
+      "We use essential cookies to run the portal and — strictly with your consent — optional first-party UTM campaign attribution and Meta Pixel. Google Analytics 4 is currently inactive.",
     descriptionInactive:
-      "We use essential cookies to run the portal. Optional analytics (Google Analytics 4) and marketing tools (Meta Pixel) are currently inactive and can only run once enabled and with your explicit consent.",
+      "We use essential cookies to run the portal and — strictly with your consent — optional first-party campaign attribution (UTM). External Google Analytics 4 and Meta Pixel are currently inactive and can only run once enabled and with fresh consent.",
     policyLink: "Cookie Policy",
     acceptAll: "Accept all",
     necessaryOnly: "Necessary only",
@@ -102,24 +104,24 @@ const BANNER_COPY: Record<Locale, BannerCopy> = {
       "Loaded only with your consent — helps measure traffic and improve the portal.",
     analyticsDescInactive:
       "Currently inactive. Once enabled and consented to, helps measure traffic and improve the portal.",
-    marketingLabel: "Marketing (Meta Pixel)",
+    marketingLabel: "Marketing (UTM / Meta Pixel)",
     marketingDescActive:
-      "Loaded only with your consent — helps measure Facebook and Instagram campaign effectiveness.",
+      "Only with your consent: first-party campaign attribution (UTM) and Meta Pixel to measure Facebook and Instagram campaign effectiveness.",
     marketingDescInactive:
-      "Currently inactive. Once enabled and consented to, helps measure Facebook and Instagram campaign effectiveness.",
+      "Only with your consent: first-party campaign source attribution (UTM). External Meta Pixel is currently inactive and does not collect data.",
     saveError:
       "Could not save your cookie preferences in this browser (for example, because cookies are blocked). Optional tools remain disabled in this tab.",
   },
   de: {
     title: "Cookies & Datenschutz",
     descriptionBoth:
-      "Wir verwenden notwendige Cookies für den Betrieb des Portals sowie — ausschließlich mit Ihrer Zustimmung — optionale Analyse- (Google Analytics 4) und Marketing-Cookies (Meta Pixel).",
+      "Wir verwenden notwendige Cookies für den Betrieb des Portals sowie — ausschließlich mit Ihrer Zustimmung — optionale Analyse- (Google Analytics 4) und Marketing-Technologien (eigene UTM-Kampagnenattribution und Meta Pixel).",
     descriptionGaOnly:
-      "Wir verwenden notwendige Cookies für den Betrieb des Portals sowie — ausschließlich mit Ihrer Zustimmung — optionale Analyse-Cookies (Google Analytics 4). Marketing-Tools (Meta Pixel) sind derzeit inaktiv.",
+      "Wir verwenden notwendige Cookies für den Betrieb des Portals sowie — ausschließlich mit Ihrer Zustimmung — optionale Analyse-Cookies (Google Analytics 4) und eigene UTM-Kampagnenattribution. Das externe Meta Pixel ist derzeit inaktiv.",
     descriptionMetaOnly:
-      "Wir verwenden notwendige Cookies für den Betrieb des Portals sowie — ausschließlich mit Ihrer Zustimmung — optionale Marketing-Cookies (Meta Pixel). Analyse-Tools (Google Analytics 4) sind derzeit inaktiv.",
+      "Wir verwenden notwendige Cookies für den Betrieb des Portals sowie — ausschließlich mit Ihrer Zustimmung — eigene UTM-Kampagnenattribution und Meta Pixel. Google Analytics 4 ist derzeit inaktiv.",
     descriptionInactive:
-      "Wir verwenden notwendige Cookies für den Betrieb des Portals. Optionale Analyse- (Google Analytics 4) und Marketing-Tools (Meta Pixel) sind derzeit inaktiv und werden nur nach Aktivierung und Ihrer ausdrücklichen Zustimmung geladen.",
+      "Wir verwenden notwendige Cookies für den Betrieb des Portals sowie — ausschließlich mit Ihrer Zustimmung — optionale eigene Kampagnenattribution (UTM). Externe Tools (Google Analytics 4 und Meta Pixel) sind derzeit inaktiv und werden erst nach Aktivierung und neuer Zustimmung geladen.",
     policyLink: "Cookie-Richtlinie",
     acceptAll: "Alle akzeptieren",
     necessaryOnly: "Nur notwendige",
@@ -133,24 +135,24 @@ const BANNER_COPY: Record<Locale, BannerCopy> = {
       "Werden nur mit Ihrer Zustimmung geladen — helfen uns, den Traffic zu messen und das Portal zu verbessern.",
     analyticsDescInactive:
       "Derzeit inaktiv. Nach Aktivierung und Zustimmung helfen sie, den Traffic zu messen und das Portal zu verbessern.",
-    marketingLabel: "Marketing (Meta Pixel)",
+    marketingLabel: "Marketing (UTM / Meta Pixel)",
     marketingDescActive:
-      "Werden nur mit Ihrer Zustimmung geladen — messen die Wirksamkeit von Facebook- und Instagram-Kampagnen.",
+      "Nur mit Ihrer Zustimmung: eigene Kampagnenattribution (UTM) sowie Meta Pixel zur Messung von Facebook- und Instagram-Kampagnen.",
     marketingDescInactive:
-      "Derzeit inaktiv. Nach Aktivierung und Zustimmung messen sie die Wirksamkeit von Facebook- und Instagram-Kampagnen.",
+      "Nur mit Ihrer Zustimmung: eigene Kampagnenquellen-Attribution (UTM). Das externe Meta Pixel ist derzeit inaktiv und erhebt keine Daten.",
     saveError:
       "Ihre Cookie-Einstellungen konnten in diesem Browser nicht gespeichert werden (z. B. weil Cookies blockiert sind). Optionale Tools bleiben in diesem Tab deaktiviert.",
   },
   es: {
     title: "Cookies y privacidad",
     descriptionBoth:
-      "Utilizamos cookies necesarias para el funcionamiento del portal y — únicamente con su consentimiento — cookies analíticas opcionales (Google Analytics 4) y de marketing (Meta Pixel).",
+      "Utilizamos cookies necesarias para el funcionamiento del portal y — únicamente con su consentimiento — cookies analíticas opcionales (Google Analytics 4) y de marketing (atribución propia de campañas UTM y Meta Pixel).",
     descriptionGaOnly:
-      "Utilizamos cookies necesarias para el funcionamiento del portal y — únicamente con su consentimiento — cookies analíticas opcionales (Google Analytics 4). Las herramientas de marketing (Meta Pixel) están actualmente inactivas.",
+      "Utilizamos cookies necesarias para el funcionamiento del portal y — únicamente con su consentimiento — cookies analíticas opcionales (Google Analytics 4) y atribución propia de campañas (UTM). La herramienta externa Meta Pixel está actualmente inactiva.",
     descriptionMetaOnly:
-      "Utilizamos cookies necesarias para el funcionamiento del portal y — únicamente con su consentimiento — cookies de marketing opcionales (Meta Pixel). Las herramientas analíticas (Google Analytics 4) están actualmente inactivas.",
+      "Utilizamos cookies necesarias para el funcionamiento del portal y — únicamente con su consentimiento — atribución propia de campañas (UTM) y Meta Pixel. Google Analytics 4 está actualmente inactivo.",
     descriptionInactive:
-      "Utilizamos cookies necesarias para el funcionamiento del portal. Las herramientas opcionales de analítica (Google Analytics 4) y marketing (Meta Pixel) están actualmente inactivas y solo se cargarán tras activarse y contar con su consentimiento expreso.",
+      "Utilizamos cookies necesarias para el funcionamiento del portal y — únicamente con su consentimiento — atribución propia de campañas (UTM). Las herramientas externas Google Analytics 4 y Meta Pixel están actualmente inactivas y solo se cargarán tras activarse y con nuevo consentimiento.",
     policyLink: "Política de cookies",
     acceptAll: "Aceptar todas",
     necessaryOnly: "Solo necesarias",
@@ -164,24 +166,24 @@ const BANNER_COPY: Record<Locale, BannerCopy> = {
       "Solo se cargan con su consentimiento — ayudan a medir el tráfico y mejorar el portal.",
     analyticsDescInactive:
       "Actualmente inactivas. Una vez activadas y con su consentimiento, ayudan a medir el tráfico y mejorar el portal.",
-    marketingLabel: "Marketing (Meta Pixel)",
+    marketingLabel: "Marketing (UTM / Meta Pixel)",
     marketingDescActive:
-      "Solo se cargan con su consentimiento — permiten medir la eficacia de las campañas en Facebook e Instagram.",
+      "Solo con su consentimiento: atribución propia del origen de campaña (UTM) y Meta Pixel para medir campañas en Facebook e Instagram.",
     marketingDescInactive:
-      "Actualmente inactivas. Una vez activadas y con su consentimiento, permiten medir la eficacia de las campañas en Facebook e Instagram.",
+      "Solo con su consentimiento: atribución propia del origen de campaña (UTM). El Meta Pixel externo está actualmente inactivo y no recopila datos.",
     saveError:
       "No se pudieron guardar sus preferencias de cookies en este navegador (por ejemplo, porque las cookies están bloqueadas). Las herramientas opcionales permanecen desactivadas en esta pestaña.",
   },
   fr: {
     title: "Cookies et confidentialité",
     descriptionBoth:
-      "Nous utilisons des cookies nécessaires au fonctionnement du portail et — uniquement avec votre accord — des cookies analytiques optionnels (Google Analytics 4) et marketing (Meta Pixel).",
+      "Nous utilisons des cookies nécessaires au fonctionnement du portail et — uniquement avec votre accord — des outils analytiques optionnels (Google Analytics 4) et marketing (attribution interne de campagnes UTM et Meta Pixel).",
     descriptionGaOnly:
-      "Nous utilisons des cookies nécessaires au fonctionnement du portail et — uniquement avec votre accord — des cookies analytiques optionnels (Google Analytics 4). Les outils marketing (Meta Pixel) sont actuellement inactifs.",
+      "Nous utilisons des cookies nécessaires au fonctionnement du portail et — uniquement avec votre accord — des cookies analytiques (Google Analytics 4) et l’attribution interne de campagnes (UTM). L’outil externe Meta Pixel est actuellement inactif.",
     descriptionMetaOnly:
-      "Nous utilisons des cookies nécessaires au fonctionnement du portail et — uniquement avec votre accord — des cookies marketing optionnels (Meta Pixel). Les outils analytiques (Google Analytics 4) sont actuellement inactifs.",
+      "Nous utilisons des cookies nécessaires au fonctionnement du portail et — uniquement avec votre accord — l’attribution interne de campagnes (UTM) et Meta Pixel. Google Analytics 4 est actuellement inactif.",
     descriptionInactive:
-      "Nous utilisons des cookies nécessaires au fonctionnement du portail. Les outils analytiques (Google Analytics 4) et marketing (Meta Pixel) sont actuellement inactifs et ne peuvent être chargés qu’après activation et avec votre consentement explicite.",
+      "Nous utilisons des cookies nécessaires au fonctionnement du portail et — uniquement avec votre accord — l’attribution interne des campagnes (UTM). Les outils externes Google Analytics 4 et Meta Pixel sont actuellement inactifs et ne peuvent être chargés qu’après activation et nouvel accord.",
     policyLink: "Politique cookies",
     acceptAll: "Tout accepter",
     necessaryOnly: "Nécessaires uniquement",
@@ -195,24 +197,24 @@ const BANNER_COPY: Record<Locale, BannerCopy> = {
       "Chargés uniquement avec votre accord — aident à mesurer l’audience et améliorer le portail.",
     analyticsDescInactive:
       "Actuellement inactifs. Après activation et accord, ils aident à mesurer l’audience et améliorer le portail.",
-    marketingLabel: "Marketing (Meta Pixel)",
+    marketingLabel: "Marketing (UTM / Meta Pixel)",
     marketingDescActive:
-      "Chargés uniquement avec votre accord — permettent de mesurer l’efficacité des campagnes Facebook et Instagram.",
+      "Uniquement avec votre accord : attribution interne de la source de campagne (UTM) et Meta Pixel pour mesurer les campagnes Facebook et Instagram.",
     marketingDescInactive:
-      "Actuellement inactifs. Après activation et accord, ils permettent de mesurer l’efficacité des campagnes Facebook et Instagram.",
+      "Uniquement avec votre accord : attribution interne de la source de campagne (UTM). L’outil externe Meta Pixel est actuellement inactif et ne collecte aucune donnée.",
     saveError:
       "Impossible d’enregistrer vos préférences de cookies dans ce navigateur (par exemple, si les cookies sont bloqués). Les outils optionnels restent désactivés dans cet onglet.",
   },
   uk: {
     title: "Cookies та конфіденційність",
     descriptionBoth:
-      "Ми використовуємо необхідні cookies для роботи порталу та — виключно за вашою згодою — опціональні аналітичні (Google Analytics 4) й маркетингові cookies (Meta Pixel).",
+      "Ми використовуємо необхідні cookies для роботи порталу та — виключно за вашою згодою — опціональні аналітичні (Google Analytics 4) і маркетингові інструменти (власна атрибуція кампаній UTM та Meta Pixel).",
     descriptionGaOnly:
-      "Ми використовуємо необхідні cookies для роботи порталу та — виключно за вашою згодою — опціональні аналітичні cookies (Google Analytics 4). Маркетингові інструменти (Meta Pixel) наразі неактивні.",
+      "Ми використовуємо необхідні cookies для роботи порталу та — виключно за вашою згодою — опціональні аналітичні cookies (Google Analytics 4) і власну атрибуцію кампаній (UTM). Зовнішній Meta Pixel наразі неактивний.",
     descriptionMetaOnly:
-      "Ми використовуємо необхідні cookies для роботи порталу та — виключно за вашою згодою — опціональні маркетингові cookies (Meta Pixel). Аналітичні інструменти (Google Analytics 4) наразі неактивні.",
+      "Ми використовуємо необхідні cookies для роботи порталу та — виключно за вашою згодою — власну атрибуцію кампаній (UTM) та Meta Pixel. Google Analytics 4 наразі неактивний.",
     descriptionInactive:
-      "Ми використовуємо необхідні cookies для роботи порталу. Опціональні інструменти аналітики (Google Analytics 4) та маркетингу (Meta Pixel) наразі неактивні й можуть запускатися лише після їх увімкнення та вашої явної згоди.",
+      "Ми використовуємо необхідні cookies для роботи порталу та — виключно за вашою згодою — власну атрибуцію джерела кампаній (UTM). Зовнішні інструменти Google Analytics 4 та Meta Pixel наразі неактивні й можуть запускатися лише після їх увімкнення та вашої нової згоди.",
     policyLink: "Політика cookies",
     acceptAll: "Прийняти всі",
     necessaryOnly: "Лише необхідні",
@@ -226,24 +228,24 @@ const BANNER_COPY: Record<Locale, BannerCopy> = {
       "Завантажуються лише за вашою згодою — допомагають вимірювати трафік і покращувати портал.",
     analyticsDescInactive:
       "Наразі неактивні. Після увімкнення та вашої згоди допомагають вимірювати трафік і покращувати портал.",
-    marketingLabel: "Маркетингові (Meta Pixel)",
+    marketingLabel: "Маркетингові (UTM / Meta Pixel)",
     marketingDescActive:
-      "Завантажуються лише за вашою згодою — дозволяють оцінювати ефективність кампаній у Facebook та Instagram.",
+      "Лише за вашою згодою: власна атрибуція джерела кампанії (UTM) та Meta Pixel для оцінки ефективності кампаній у Facebook і Instagram.",
     marketingDescInactive:
-      "Наразі неактивні. Після увімкнення та вашої згоди дозволяють оцінювати ефективність кампаній у Facebook та Instagram.",
+      "Лише за вашою згодою: власна атрибуція джерела кампанії (UTM). Зовнішній Meta Pixel наразі неактивний і не збирає дані.",
     saveError:
       "Не вдалося зберегти налаштування cookies у цьому браузері (наприклад, через блокування cookies). Опціональні інструменти залишаються вимкненими в цій вкладці.",
   },
   zh: {
     title: "Cookie 与隐私设置",
     descriptionBoth:
-      "我们使用必要的 Cookie 以保障平台正常运行，并仅在征得您明确同意后加载可选的分析 Cookie（Google Analytics 4）和营销 Cookie（Meta Pixel）。",
+      "我们使用必要的 Cookie 以保障平台正常运行，并仅在征得您明确同意后启用可选的分析工具（Google Analytics 4）和营销工具（自有 UTM 推广归因与 Meta Pixel）。",
     descriptionGaOnly:
-      "我们使用必要的 Cookie 以保障平台正常运行，并仅在征得您明确同意后加载可选的分析 Cookie（Google Analytics 4）。营销工具（Meta Pixel）目前处于未启用状态。",
+      "我们使用必要的 Cookie 以保障平台正常运行，并仅在征得您明确同意后启用可选的分析工具（Google Analytics 4）及自有 UTM 推广归因。外部 Meta Pixel 目前未启用。",
     descriptionMetaOnly:
-      "我们使用必要的 Cookie 以保障平台正常运行，并仅在征得您明确同意后加载可选的营销 Cookie（Meta Pixel）。分析工具（Google Analytics 4）目前处于未启用状态。",
+      "我们使用必要的 Cookie 以保障平台正常运行，并仅在征得您明确同意后启用可选的自有 UTM 推广归因与 Meta Pixel。Google Analytics 4 目前未启用。",
     descriptionInactive:
-      "我们使用必要的 Cookie 以保障平台正常运行。可选的分析工具（Google Analytics 4）和营销工具（Meta Pixel）目前处于未启用状态，仅在启用并征得您明确同意后才会运行。",
+      "我们使用必要的 Cookie 以保障平台正常运行，并仅在征得您明确同意后启用自有推广来源归因（UTM）。外部工具 Google Analytics 4 和 Meta Pixel 目前均未启用，仅在启用并征得您重新同意后才会运行。",
     policyLink: "Cookie 政策",
     acceptAll: "全部接受",
     necessaryOnly: "仅必要",
@@ -256,11 +258,11 @@ const BANNER_COPY: Record<Locale, BannerCopy> = {
       "仅在您同意后加载 — 帮助我们分析访问流量并优化平台体验。",
     analyticsDescInactive:
       "目前未启用。启用并征得您同意后，用于分析访问流量并优化平台体验。",
-    marketingLabel: "营销 Cookie (Meta Pixel)",
+    marketingLabel: "营销 Cookie (UTM / Meta Pixel)",
     marketingDescActive:
-      "仅在您同意后加载 — 用于衡量社交媒体推广活动的效果。",
+      "仅在您同意后启用：自有推广来源归因（UTM）及 Meta Pixel，用于衡量社交媒体推广效果。",
     marketingDescInactive:
-      "目前未启用。启用并征得您同意后，用于衡量社交媒体推广活动的效果。",
+      "仅在您同意后启用：用于记录账号注册来源的自有推广归因（UTM）。外部 Meta Pixel 目前未启用且不收集数据。",
     saveError:
       "无法在此浏览器中保存您的 Cookie 偏好设置（例如由于 Cookie 被阻止）。可选工具在本标签页中仍保持停用状态。",
   },
@@ -366,6 +368,7 @@ export default function AnalyticsAndConsent({
         setShowCustomize(false);
         setBannerOpenState(true);
         syncRuntimeWithConsent(null);
+        notifyConsentChanged();
         return;
       }
 
@@ -393,6 +396,10 @@ export default function AnalyticsAndConsent({
       setBannerOpenState(false);
       setShowCustomize(false);
       syncRuntimeWithConsent(current);
+      if (current.marketing) {
+        captureUtmFromCurrentUrl();
+      }
+      notifyConsentChanged();
 
       cancelExpiryTimerRef.current = scheduleConsentExpiration(
         current.expiresAt,

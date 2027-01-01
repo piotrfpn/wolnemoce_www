@@ -5,10 +5,7 @@ import { getSiteUrl } from "@/lib/seo";
 import { getSafeNextPath } from "@/lib/safeNextPath";
 import { createClient } from "@/lib/supabase/client";
 import {
-  appendUtmToUrl,
   GOOGLE_SIGNUP_UTM_HASH_PARAM,
-  persistUtmInBrowser,
-  readUtmFromBrowser,
   sanitizeReferralSource,
   serializeGoogleSignupUtm,
 } from "@/lib/utm";
@@ -79,14 +76,13 @@ export default function GoogleOAuthButton({
     setIsSubmitting(true);
     onError("");
 
-    const utm = readUtmFromBrowser();
-    persistUtmInBrowser(utm);
-
+    // UTM-03: Automatic UTM attribution is deferred for Google OAuth in this release.
+    // Preserve voluntary referral_source and PKCE snapshot hash integrity untouched.
     const callbackUrl = new URL("/auth/callback", getOAuthOrigin());
     callbackUrl.searchParams.set("next", getSafeNextPath(nextPath, "/panel"));
     const referral = sanitizeReferralSource(referralSource);
     if (referral) callbackUrl.searchParams.set("referral_source", referral);
-    const redirectTo = new URL(appendUtmToUrl(callbackUrl.toString(), utm));
+    const redirectTo = callbackUrl;
     try {
       const snapshot = serializeGoogleSignupUtm(redirectTo.searchParams);
       const digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(snapshot));
