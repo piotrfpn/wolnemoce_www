@@ -8,8 +8,9 @@ import {
   LEGAL_DOCUMENTS_META,
   LEGAL_UI_LABELS,
   SOURCE_LANGUAGE_CLAUSE,
+  type LegalSection,
 } from "@/lib/legal/governance";
-import { getPrivacyPolicyDocument } from "@/lib/legal/privacy";
+import { resolvePublicPrivacyPolicy } from "@/lib/legal/privacy";
 
 type LegalPageProps = {
   locale?: Locale;
@@ -18,9 +19,24 @@ type LegalPageProps = {
 export default function PrivacyDocumentView({ locale = defaultLocale }: LegalPageProps) {
   const dictionary = getDictionary(locale);
   const t = dictionary.legal;
-  const meta = LEGAL_DOCUMENTS_META.privacy;
   const labels = LEGAL_UI_LABELS[locale];
-  const documentData = getPrivacyPolicyDocument(locale);
+  const resolved = resolvePublicPrivacyPolicy(locale, {
+    meta: LEGAL_DOCUMENTS_META.privacy,
+  });
+
+  const sections: readonly LegalSection[] =
+    resolved.mode === "approved"
+      ? resolved.document.sections
+      : [
+          ...resolved.document.sectionsBeforeProjects,
+          {
+            id: "company-projects",
+            title: t.privacy.companyProjects.title,
+            paragraphs: [t.privacy.companyProjects.intro],
+            bullets: t.privacy.companyProjects.items,
+          },
+          ...resolved.document.sectionsAfterProjects,
+        ];
 
   return (
     <>
@@ -35,53 +51,54 @@ export default function PrivacyDocumentView({ locale = defaultLocale }: LegalPag
 
         <section className="section">
           <article className="mx-auto max-w-4xl rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-10">
-            <dl className="mb-6 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 text-xs text-slate-700 sm:grid-cols-2 lg:grid-cols-4">
-              <div>
-                <dt className="font-semibold uppercase tracking-wide text-slate-500">
-                  {labels.documentIdLabel}
-                </dt>
-                <dd className="mt-1 font-mono font-semibold text-slate-900">
-                  {meta.documentId}
-                </dd>
-              </div>
-              <div>
-                <dt className="font-semibold uppercase tracking-wide text-slate-500">
-                  {labels.versionLabel}
-                </dt>
-                <dd className="mt-1 font-semibold text-slate-900">
-                  {meta.version}
-                </dd>
-              </div>
-              <div>
-                <dt className="font-semibold uppercase tracking-wide text-slate-500">
-                  {labels.effectiveDateLabel}
-                </dt>
-                <dd className="mt-1 font-semibold text-slate-900">
-                  {meta.effectiveDate ?? labels.effectiveDatePending}
-                </dd>
-              </div>
-              <div>
-                <dt className="font-semibold uppercase tracking-wide text-slate-500">
-                  {labels.sourceLanguageLabel}
-                </dt>
-                <dd className="mt-1 font-semibold text-slate-900">
-                  {labels.sourceLanguageValue}
-                </dd>
-              </div>
-            </dl>
+            {resolved.mode === "approved" && (
+              <dl className="mb-6 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 text-xs text-slate-700 sm:grid-cols-2 lg:grid-cols-4">
+                <div>
+                  <dt className="font-semibold uppercase tracking-wide text-slate-500">
+                    {labels.documentIdLabel}
+                  </dt>
+                  <dd className="mt-1 font-mono font-semibold text-slate-900">
+                    {resolved.meta.documentId}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-semibold uppercase tracking-wide text-slate-500">
+                    {labels.versionLabel}
+                  </dt>
+                  <dd className="mt-1 font-semibold text-slate-900">
+                    {resolved.meta.version}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-semibold uppercase tracking-wide text-slate-500">
+                    {labels.effectiveDateLabel}
+                  </dt>
+                  <dd className="mt-1 font-semibold text-slate-900">
+                    {resolved.effectiveDate}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-semibold uppercase tracking-wide text-slate-500">
+                    {labels.sourceLanguageLabel}
+                  </dt>
+                  <dd className="mt-1 font-semibold text-slate-900">
+                    {labels.sourceLanguageValue}
+                  </dd>
+                </div>
+              </dl>
+            )}
 
             <div className="mb-8 rounded-2xl border border-[#1a5f3c]/20 bg-[#1a5f3c]/5 p-5 text-sm leading-7 text-[#1a5f3c]">
               <p>{SOURCE_LANGUAGE_CLAUSE[locale]}</p>
-              <p className="mt-3 text-xs font-semibold text-slate-700">
-                {labels.reviewStatusLabel}:{" "}
-                {meta.approvalStatus === "approved"
-                  ? labels.reviewStatusApproved
-                  : labels.reviewStatusDraft}
-              </p>
+              {resolved.mode === "approved" && (
+                <p className="mt-3 text-xs font-semibold text-slate-700">
+                  {labels.reviewStatusLabel}: {labels.reviewStatusApproved}
+                </p>
+              )}
             </div>
 
             <div className="space-y-10">
-              {documentData.sections.map((section, index) => (
+              {sections.map((section, index) => (
                 <section
                   key={section.id}
                   id={section.id}

@@ -358,3 +358,203 @@ export type CookiePolicyDocument = {
   inventory: readonly CookieInventoryRow[];
   sections: readonly LegalSection<CookiesSectionId>[];
 };
+
+export type LegalPublicationDenyReason =
+  | "invalid_metadata"
+  | "unknown_locale"
+  | "unapproved_status"
+  | "draft_or_invalid_version"
+  | "missing_or_invalid_effective_date"
+  | "invalid_reference_date"
+  | "future_effective_date"
+  | "unverified_translation";
+
+export type LegalPublicationGateResult =
+  | {
+      publishable: true;
+      locale: LegalLocale;
+      effectiveDate: string;
+      referenceDate: string;
+    }
+  | {
+      publishable: false;
+      reason: LegalPublicationDenyReason;
+    };
+
+const STRICT_ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
+const STRICT_STABLE_VERSION_PATTERN = /^[1-9]\d*\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+
+export function isStableLegalVersion(value: unknown): value is string {
+  return typeof value === "string" && STRICT_STABLE_VERSION_PATTERN.test(value);
+}
+
+function isGregorianLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+function daysInGregorianMonth(year: number, month: number): number {
+  switch (month) {
+    case 2:
+      return isGregorianLeapYear(year) ? 29 : 28;
+    case 4:
+    case 6:
+    case 9:
+    case 11:
+      return 30;
+    default:
+      return 31;
+  }
+}
+
+/**
+ * Parses a strict YYYY-MM-DD calendar date without allowing JS Date normalization
+ * (e.g. rejects 2026-02-29, 2026-04-31, 2100-02-29, 2026-2-1, ISO timestamps).
+ */
+export function parseStrictIsoCalendarDate(value: unknown): string | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const match = STRICT_ISO_DATE_PATTERN.exec(value);
+  if (!match) {
+    return null;
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+
+  if (!Number.isInteger(year) || year < 1970 || year > 9999) {
+    return null;
+  }
+  if (!Number.isInteger(month) || month < 1 || month > 12) {
+    return null;
+  }
+  const maxDay = daysInGregorianMonth(year, month);
+  if (!Number.isInteger(day) || day < 1 || day > maxDay) {
+    return null;
+  }
+
+  const utcCheck = new Date(Date.UTC(year, month - 1, day));
+  if (
+    utcCheck.getUTCFullYear() !== year ||
+    utcCheck.getUTCMonth() !== month - 1 ||
+    utcCheck.getUTCDate() !== day
+  ) {
+    return null;
+  }
+
+  return value;
+}
+
+export function getUtcCalendarDateString(date: Date = new Date()): string | null {
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
+    return null;
+  }
+  const year = String(date.getUTCFullYear()).padStart(4, "0");
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(date.getUTCDate()).padStart(2, "0");
+  return parseStrictIsoCalendarDate(`${year}-${month}-${day}`);
+}
+
+function resolveReferenceUtcDate(referenceDate?: string | Date): string | null {
+  if (referenceDate === undefined) {
+    return getUtcCalendarDateString(new Date());
+  }
+  if (referenceDate instanceof Date) {
+    return getUtcCalendarDateString(referenceDate);
+  }
+  return parseStrictIsoCalendarDate(referenceDate);
+}
+
+export function isKnownLegalLocale(locale: unknown): locale is LegalLocale {
+  return typeof locale === "string" && (LEGAL_LOCALES as readonly string[]).includes(locale);
+}
+
+/**
+ * Central fail-closed Legal Publication Boundary (HF-R01).
+ * A Release 3 legal document may be served publicly ONLY when all metadata,
+ * approval status, non-draft version, strict non-future UTC effectiveDate, and
+ * locale translation status conditions pass unambiguously.
+ */
+export function evaluateLegalPublicationGate(
+  meta: Partial<LegalDocumentMetadata> | null | undefined,
+  locale: unknown,
+  referenceDate?: string | Date
+): LegalPublicationGateResult {
+  if (!isKnownLegalLocale(locale)) {
+    return { publishable: false, reason: "unknown_locale" };
+  }
+
+  if (
+    !meta ||
+    typeof meta !== "object" ||
+    typeof meta.documentId !== "string" ||
+    meta.documentId.trim().length === 0 ||
+    meta.sourceLocale !== "pl" ||
+    !meta.translationStatus ||
+    typeof meta.translationStatus !== "object"
+  ) {
+    return { publishable: false, reason: "invalid_metadata" };
+  }
+
+  if (meta.approvalStatus !== "approved") {
+    return { publishable: false, reason: "unapproved_status" };
+  }
+
+  if (!isStableLegalVersion(meta.version)) {
+    return { publishable: false, reason: "draft_or_invalid_version" };
+  }
+
+  const normalizedEffectiveDate = parseStrictIsoCalendarDate(meta.effectiveDate);
+  if (!normalizedEffectiveDate) {
+    return { publishable: false, reason: "missing_or_invalid_effective_date" };
+  }
+
+  const normalizedReferenceDate = resolveReferenceUtcDate(referenceDate);
+  if (!normalizedReferenceDate) {
+    return { publishable: false, reason: "invalid_reference_date" };
+  }
+
+  if (normalizedEffectiveDate > normalizedReferenceDate) {
+    return { publishable: false, reason: "future_effective_date" };
+  }
+
+  const translationStatusMap = meta.translationStatus as Record<string, unknown>;
+  const sourceStatus = Object.prototype.hasOwnProperty.call(
+    translationStatusMap,
+    meta.sourceLocale
+  )
+    ? translationStatusMap[meta.sourceLocale]
+    : undefined;
+
+  if (sourceStatus !== "source" && sourceStatus !== "verified") {
+    return { publishable: false, reason: "unverified_translation" };
+  }
+
+  if (locale !== meta.sourceLocale) {
+    const localeStatus = Object.prototype.hasOwnProperty.call(
+      translationStatusMap,
+      locale
+    )
+      ? translationStatusMap[locale]
+      : undefined;
+
+    if (localeStatus !== "verified") {
+      return { publishable: false, reason: "unverified_translation" };
+    }
+  }
+
+  return {
+    publishable: true,
+    locale,
+    effectiveDate: normalizedEffectiveDate,
+    referenceDate: normalizedReferenceDate,
+  };
+}
+
+export function isLegalDocumentPublishable(
+  meta: Partial<LegalDocumentMetadata> | null | undefined,
+  locale: unknown,
+  referenceDate?: string | Date
+): boolean {
+  return evaluateLegalPublicationGate(meta, locale, referenceDate).publishable;
+}
