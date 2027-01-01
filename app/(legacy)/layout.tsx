@@ -63,7 +63,7 @@ export default function RootLayout({
     <html lang="pl">
       <body className={inter.className}>
         {children}
-        <AnalyticsAndConsent locale="pl" />
+        <AnalyticsAndConsent />
       </body>
     </html>
   );
