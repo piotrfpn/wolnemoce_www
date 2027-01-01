@@ -333,12 +333,12 @@ const zh: Dictionary = {
       ...en.legal.privacy,
       title: "隐私政策",
       description:
-        "WolneMoce B2B 平台个人数据处理说明：账户、企业资料、报价、RFQ、可选 UTM 归因、服务提供方及 GDPR 权利。",
+        "WolneMoce B2B 平台个人数据处理说明：账户、企业资料、报价、RFQ、暂时停用的 UTM 归因、服务提供方及 GDPR 权利。",
     },
     cookies: {
       title: "Cookie 政策",
       description:
-        "WolneMoce 平台必要 Cookie 与浏览器存储清单、V3 严格同意机制、营销同意后的可选 UTM 归因，以及 GA4 与 Meta Pixel 未激活状态说明。",
+        "WolneMoce 平台必要 Cookie 与浏览器存储清单、V3 同意规则，以及暂时停用的 UTM 归因、GA4 与 Meta Pixel 未激活状态说明。",
     },
   },
   howItWorks: {

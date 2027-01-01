@@ -894,7 +894,7 @@ const en: Dictionary = {
     privacy: {
       title: "Privacy Policy",
       description:
-        "How WolneMoce B2B portal processes personal data for accounts, companies, offers, RFQs, optional UTM attribution, service providers and GDPR rights.",
+        "How WolneMoce B2B portal processes personal data for accounts, companies, offers, RFQs, temporarily disabled UTM attribution, service providers and GDPR rights.",
       companyProjects: {
         title: "Work descriptions and images",
         intro:
@@ -909,7 +909,7 @@ const en: Dictionary = {
     cookies: {
       title: "Cookie Policy",
       description:
-        "Inventory of necessary cookies and browser storage on WolneMoce, V3 strict opt-in consent, optional UTM attribution after marketing consent, and inactive status of GA4 and Meta Pixel.",
+        "Inventory of necessary cookies and browser storage on WolneMoce, V3 consent rules, and the inactive status of temporarily disabled UTM attribution, GA4 and Meta Pixel.",
     },
   },
   howItWorks: {

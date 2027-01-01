@@ -3,6 +3,12 @@ export const CONSENT_STORAGE_KEY = "wm_cookie_consent";
 // Version 3 extends the Marketing consent scope to explicitly cover first-party UTM
 // campaign attribution alongside optional Meta Pixel, invalidating pre-UTM v2 consents.
 export const CONSENT_SCHEMA_VERSION = 3 as const;
+// SEC.2.1C.1 UTM Privacy Safe Mode: automatic UTM attribution is disabled in code by default.
+// Cannot be activated via env vars, URL params, cookies, or localStorage.
+// UOFF-R02 mandatory future release gate: flipping this flag to `true` alone is forbidden —
+// reactivation requires updated disclosures, invalidation of prior consent in relevant scope,
+// fresh user consent, aligned banner copy (UOFF-R04), and a full owner release gate.
+export const UTM_ATTRIBUTION_ENABLED = false as const;
 export const CONSENT_MAX_AGE_SECONDS = 60 * 60 * 24 * 180; // 180 days
 export const CONSENT_TTL_MS = CONSENT_MAX_AGE_SECONDS * 1000;
 export const MAX_SAFE_TIMEOUT_MS = 2_147_483_647; // Max 32-bit signed setTimeout delay (~24.85 days)
@@ -1222,9 +1228,15 @@ export function syncConsentRuntime(
     }
   }
 
-  // UTM attribution runs independently of Meta Pixel activation:
-  // if valid marketing consent is absent, revoked, expired, or runtime-locked, clean `wm_utm`.
-  if (!verified?.marketing || getRuntimeDenialLock().marketing) {
+  // Safe Mode (SEC.2.1C.1): while UTM attribution is disabled, always selectively
+  // clear legacy `wm_utm` from cookie and localStorage regardless of marketing consent.
+  // When UTM attribution is enabled in the future, clear `wm_utm` whenever valid
+  // marketing consent is absent, revoked, expired, or runtime-locked.
+  if (
+    !UTM_ATTRIBUTION_ENABLED ||
+    !verified?.marketing ||
+    getRuntimeDenialLock().marketing
+  ) {
     clearUtmPersistence();
   }
 

@@ -4,8 +4,11 @@ import {
   hasMarketingConsentForUtm,
   parseCookieConsent,
   readCookieConsent,
+  UTM_ATTRIBUTION_ENABLED,
   type CookieConsent,
 } from "./analytics";
+
+export { UTM_ATTRIBUTION_ENABLED };
 
 export const UTM_COOKIE_NAME = "wm_utm";
 export const UTM_STORAGE_KEY = "wm_utm";
@@ -365,7 +368,10 @@ function writeUtmStorageEnvelope(envelope: StoredUtmEnvelope): void {
   }
 }
 
-export function appendUtmToUrl(urlOrPath: string, utm: UtmParams | null): string {
+function appendUtmToUrlWhenEnabled(
+  urlOrPath: string,
+  utm: UtmParams | null
+): string {
   if (!hasAnyUtm(utm)) return urlOrPath;
 
   const isAbsolute = /^https?:\/\//i.test(urlOrPath);
@@ -388,8 +394,26 @@ export function appendUtmToUrl(urlOrPath: string, utm: UtmParams | null): string
   }
 }
 
+export function appendUtmToUrl(urlOrPath: string, utm: UtmParams | null): string {
+  if (!UTM_ATTRIBUTION_ENABLED) {
+    return urlOrPath;
+  }
+  return appendUtmToUrlWhenEnabled(urlOrPath, utm);
+}
+
 export function clearUtmFromBrowser(): void {
   clearUtmPersistence();
+}
+
+/**
+ * Selectively clears legacy `wm_utm` cookie and localStorage entries when Safe Mode is active,
+ * regardless of marketing consent, without touching auth cookies, `wm_locale`, `wm_cookie_consent`,
+ * `rfq_draft_*`, or browser URL query parameters.
+ */
+export function cleanupLegacyUtmInSafeMode(): void {
+  if (!UTM_ATTRIBUTION_ENABLED) {
+    clearUtmPersistence();
+  }
 }
 
 function readPersistedUtmEnvelope(
@@ -437,17 +461,9 @@ function readPersistedUtmEnvelope(
   return cookieEnvelope;
 }
 
-/**
- * Pure read-only lookup of existing persisted UTM attribution in the browser.
- *
- * UTM-02 contract:
- * - Strictly separated from URL capture (`captureUtmFromCurrentUrl`).
- * - Requires verified v3 marketing consent and inactive marketing runtime denial lock.
- * - Rejects historical flat cookies and envelopes from previous consents.
- * - Never writes, respawns, or extends TTL.
- * - Never falls back to unpersisted URL query params.
- */
-export function readUtmFromBrowser(nowMs: number = Date.now()): UtmParams | null {
+function readUtmFromBrowserWhenEnabled(
+  nowMs: number = Date.now()
+): UtmParams | null {
   if (typeof window === "undefined") return null;
 
   if (!hasMarketingConsentForUtm(nowMs)) {
@@ -464,14 +480,20 @@ export function readUtmFromBrowser(nowMs: number = Date.now()): UtmParams | null
 }
 
 /**
- * Persists first-touch UTM strictly as a versioned v2 envelope bound to the current v3 consent.
- * - Never writes before valid marketing consent.
- * - Never respawns deleted cookie/storage entries.
- * - Never overwrites an active unexpired envelope for the current consent or extends its TTL.
- * - Caps expiration at `min(now + 30 days, consent.expiresAt)`.
- * - Verifies persistence via re-read before returning `true`.
+ * Pure read-only lookup of existing persisted UTM attribution in the browser.
+ *
+ * In Safe Mode (`UTM_ATTRIBUTION_ENABLED = false`), selectively clears legacy `wm_utm`
+ * storage and always returns `null` regardless of marketing consent.
  */
-export function persistUtmInBrowser(
+export function readUtmFromBrowser(nowMs: number = Date.now()): UtmParams | null {
+  if (!UTM_ATTRIBUTION_ENABLED) {
+    clearUtmPersistence();
+    return null;
+  }
+  return readUtmFromBrowserWhenEnabled(nowMs);
+}
+
+function persistUtmInBrowserWhenEnabled(
   utm: UtmParams | null,
   nowMs: number = Date.now()
 ): boolean {
@@ -521,11 +543,21 @@ export function persistUtmInBrowser(
 }
 
 /**
- * Explicitly captures `?utm_*` parameters from the current page URL ONLY after valid v3
- * marketing consent exists, persists them as a v2 envelope bound to the current consent,
- * and returns ONLY verified persisted attribution (never unpersisted fallback).
+ * Persists first-touch UTM strictly as a versioned v2 envelope bound to the current v3 consent.
+ * In Safe Mode (`UTM_ATTRIBUTION_ENABLED = false`), clears legacy `wm_utm` and returns `false`.
  */
-export function captureUtmFromCurrentUrl(
+export function persistUtmInBrowser(
+  utm: UtmParams | null,
+  nowMs: number = Date.now()
+): boolean {
+  if (!UTM_ATTRIBUTION_ENABLED) {
+    clearUtmPersistence();
+    return false;
+  }
+  return persistUtmInBrowserWhenEnabled(utm, nowMs);
+}
+
+function captureUtmFromCurrentUrlWhenEnabled(
   nowMs: number = Date.now()
 ): UtmParams | null {
   if (typeof window === "undefined") return null;
@@ -557,21 +589,31 @@ export function captureUtmFromCurrentUrl(
     return null;
   }
 
-  const persisted = persistUtmInBrowser(fromUrl, nowMs);
+  const persisted = persistUtmInBrowserWhenEnabled(fromUrl, nowMs);
   if (!persisted) {
     return null;
   }
 
-  return readUtmFromBrowser(nowMs);
+  return readUtmFromBrowserWhenEnabled(nowMs);
 }
 
 /**
- * UTM-04 submit-time guard for client registration form:
- * Strips any stale `utm_*` hidden inputs from `formData`, freshly re-verifies v3 consent,
- * runtime denial lock, and persisted v2 UTM envelope, and sets `utm_*` ONLY when valid.
- * Never touches `fullName`, `email`, `password`, `referralSource`, `termsAccepted`, or `nextPath`.
+ * Explicitly captures `?utm_*` parameters from the current page URL ONLY when
+ * `UTM_ATTRIBUTION_ENABLED` is true and valid v3 marketing consent exists.
+ * In Safe Mode (`UTM_ATTRIBUTION_ENABLED = false`), selectively cleans legacy `wm_utm`
+ * and always returns `null` without mutating URL query parameters.
  */
-export function applyVerifiedUtmToFormData(
+export function captureUtmFromCurrentUrl(
+  nowMs: number = Date.now()
+): UtmParams | null {
+  if (!UTM_ATTRIBUTION_ENABLED) {
+    clearUtmPersistence();
+    return null;
+  }
+  return captureUtmFromCurrentUrlWhenEnabled(nowMs);
+}
+
+function applyVerifiedUtmToFormDataWhenEnabled(
   formData: FormData,
   nowMs: number = Date.now()
 ): UtmParams | null {
@@ -579,7 +621,7 @@ export function applyVerifiedUtmToFormData(
     formData.delete(key);
   }
 
-  const verifiedUtm = readUtmFromBrowser(nowMs);
+  const verifiedUtm = readUtmFromBrowserWhenEnabled(nowMs);
   if (!verifiedUtm) {
     return null;
   }
@@ -595,14 +637,26 @@ export function applyVerifiedUtmToFormData(
 }
 
 /**
- * UTM-01 server-side registration attribution verifier (shared by Server Action & tests):
- * - NEVER recovers UTM from `wm_utm` cookie when the client submission omits UTM.
- * - Requires a valid unexpired v3 marketing consent cookie.
- * - Requires the explicitly submitted `formUtm` to match a valid v2 `wm_utm` cookie envelope
- *   bound to that exact active consent instance.
- * - Returns `{}` on any missing, legacy, expired, or mismatched data without failing signup.
+ * UTM-04 submit-time guard for client registration form:
+ * Strips any stale `utm_*` hidden inputs from `formData`. In Safe Mode, also clears legacy
+ * `wm_utm` and returns `null`. Never touches `fullName`, `email`, `password`, `referralSource`,
+ * `termsAccepted`, or `nextPath`.
  */
-export function resolveVerifiedServerRegistrationUtm(params: {
+export function applyVerifiedUtmToFormData(
+  formData: FormData,
+  nowMs: number = Date.now()
+): UtmParams | null {
+  if (!UTM_ATTRIBUTION_ENABLED) {
+    for (const key of UTM_KEYS) {
+      formData.delete(key);
+    }
+    clearUtmPersistence();
+    return null;
+  }
+  return applyVerifiedUtmToFormDataWhenEnabled(formData, nowMs);
+}
+
+function resolveVerifiedServerRegistrationUtmWhenEnabled(params: {
   consentCookieRaw: string | undefined | null;
   utmCookieRaw: string | undefined | null;
   formUtm: UtmParams | Record<string, unknown> | null | undefined;
@@ -639,6 +693,37 @@ export function resolveVerifiedServerRegistrationUtm(params: {
 
   return cookieEnvelope.utm;
 }
+
+/**
+ * UTM-01 server-side registration attribution verifier (shared by Server Action & tests):
+ * In Safe Mode (`UTM_ATTRIBUTION_ENABLED = false`), unconditionally returns `{}` regardless
+ * of submitted form fields, UTM cookies, or marketing consent cookies.
+ */
+export function resolveVerifiedServerRegistrationUtm(params: {
+  consentCookieRaw: string | undefined | null;
+  utmCookieRaw: string | undefined | null;
+  formUtm: UtmParams | Record<string, unknown> | null | undefined;
+  nowMs?: number;
+}): UtmParams {
+  if (!UTM_ATTRIBUTION_ENABLED) {
+    return {};
+  }
+  return resolveVerifiedServerRegistrationUtmWhenEnabled(params);
+}
+
+/**
+ * Preserved SEC.2.1B.2 / 2a implementation exported strictly for regression testing of the
+ * future-activation UTM contract, separated from production Safe Mode (`UTM_ATTRIBUTION_ENABLED = false`).
+ */
+export const __FUTURE_UTM_CONTRACT_FOR_TESTS_ONLY = Object.freeze({
+  appendUtmToUrl: appendUtmToUrlWhenEnabled,
+  readUtmFromBrowser: readUtmFromBrowserWhenEnabled,
+  persistUtmInBrowser: persistUtmInBrowserWhenEnabled,
+  captureUtmFromCurrentUrl: captureUtmFromCurrentUrlWhenEnabled,
+  applyVerifiedUtmToFormData: applyVerifiedUtmToFormDataWhenEnabled,
+  resolveVerifiedServerRegistrationUtm:
+    resolveVerifiedServerRegistrationUtmWhenEnabled,
+});
 
 /**
  * UTM-03 Google OAuth callback attribution parameters (shared by callback route & tests):

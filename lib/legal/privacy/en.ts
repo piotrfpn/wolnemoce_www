@@ -50,7 +50,7 @@ export const privacyPolicyEn: PrivacyPolicyDocument = {
         "business content: available production capacity offers, descriptions and photos of sample projects, requests for quotation (RFQs), production requests (title, industry, service type, need description, specifications, timeline, general location, preferred region and optional budget) and expressions of interest,",
         "RFQ attachments and metadata of files uploaded as part of inquiries,",
         "voluntary response to the acquisition source survey (\"How did you hear about us?\" — referral_source field), provided independently of marketing consent,",
-        "optional UTM campaign attribution data (utm_source, utm_medium, utm_campaign, utm_content) — solely for e-mail registration and only where the user has previously granted valid marketing consent under schema V3,",
+        "optional UTM campaign attribution data (utm_source, utm_medium, utm_campaign, utm_content) — this feature is currently temporarily disabled in privacy safe mode (the portal does not record new UTM data in managed registration flows); however, historical UTM records saved earlier may still remain in the database,",
         "technical and authentication data: Supabase account identifiers (e.g. user_id, company_id), session data, server logs, IP address, browser details as well as moderation statuses and administrative notes.",
       ],
       afterBulletsParagraphs: [
@@ -70,7 +70,7 @@ export const privacyPolicyEn: PrivacyPolicyDocument = {
         "IT security, technical logs, content moderation, abuse prevention and operational notifications for portal administrators: Art. 6(1)(f) GDPR (Controller's legitimate interest in protecting the service, accounts and users).",
         "Handling contact form inquiries, violation reports, complaints and inquiries concerning partner services (e.g. Credos or LogiMarket — solely upon the user's explicit inquiry): Art. 6(1)(b) GDPR (pre-contractual steps) or Art. 6(1)(f) GDPR (handling business correspondence).",
         "Voluntary survey \"How did you hear about us?\" (referral_source): Art. 6(1)(f) GDPR (legitimate interest in basic, aggregated evaluation of acquisition channels based on information voluntarily provided by the user).",
-        "Optional UTM marketing attribution during e-mail registration: Art. 6(1)(a) GDPR (prior, voluntary user marketing consent under schema V3) in conjunction with Art. 399 of the Polish Electronic Communications Law (PKE) for terminal equipment storage.",
+        "Optional UTM marketing attribution (currently temporarily disabled): if re-enabled in the future, solely on the basis of prior voluntary user consent (Art. 6(1)(a) GDPR) in conjunction with Art. 399 of the Polish Electronic Communications Law (PKE); for any historical records stored in the database, users may request erasure at any time.",
         "Establishing, exercising or defending legal claims: Art. 6(1)(f) GDPR.",
         "Legal, accounting and tax obligations (solely to the extent paid settlements or statutory record-keeping duties arise): Art. 6(1)(c) GDPR.",
       ],
@@ -92,19 +92,19 @@ export const privacyPolicyEn: PrivacyPolicyDocument = {
         "A user or company may add descriptions and photos of sample projects to their profile which, after passing moderation, may be publicly visible on the company profile page.",
       ],
       bullets: [
-        "Project photos are stored in Supabase Storage infrastructure.",
+        "Sample project photos are stored in a public file storage bucket (Supabase Storage public bucket company-project-images) intended for public display on the company profile page — they are not private files and do not use time-limited access links.",
         "Users must not upload personal data of third parties, client data or NDA-covered materials without an appropriate legal basis or consent.",
         "Published content should be limited to information that the company is entitled to disclose publicly.",
       ],
     },
     {
       id: "utm-attribution-and-no-ad-profiling",
-      title: "Optional UTM Attribution and Absence of Advertising Profiling",
+      title: "Temporarily Disabled UTM Attribution and Absence of Advertising Profiling",
       paragraphs: [
-        "The portal does not currently run third-party analytics or advertising tools: Google Analytics 4 (GA4) and Meta Pixel are inactive. The service does not engage in advertising profiling, remarketing or selling data to advertising entities.",
-        "WolneMoce includes an optional first-party UTM campaign attribution mechanism (limited strictly to four parameters: utm_source, utm_medium, utm_campaign, utm_content). UTM parameters are neither stored on the user's device nor used without prior valid marketing consent under schema V3 (unchecked by default).",
-        "During e-mail registration, solely where valid V3 consent and a valid UTM V2 envelope exist (maximum 30 days, and no longer than the 180-day consent validity), verified UTM parameters may be saved in the Supabase database in association with the account (in Auth account metadata and in the profiles table). Registration and sign-in via Google OAuth do not currently use automatic UTM attribution.",
-        "A clear distinction must be made between data stored on the user's device and data previously saved in the Supabase database: withdrawing marketing consent in cookie settings deletes the local wm_utm record on the device and stops further attribution, but does not automatically delete values previously recorded on the account in Supabase. To request erasure of previously saved attribution data from your account, please contact kontakt@wolnemoce.com.",
+        "The portal does not currently run third-party analytics or advertising tools: Google Analytics 4 (GA4) and Meta Pixel are inactive and do not collect data. The service does not engage in advertising profiling, remarketing or selling data to advertising entities.",
+        "Automatic UTM campaign attribution (utm_source, utm_medium, utm_campaign, utm_content) is a prepared feature that is currently temporarily disabled. The portal does not capture new UTM parameters from page URLs, does not write new wm_utm entries to the user's device, and does not save new UTM data in managed e-mail or Google OAuth registration flows — regardless of prior consent settings. Any legacy wm_utm entries in the browser are selectively removed by the application where browser settings allow.",
+        "The voluntary \"How did you hear about us?\" survey (referral_source) on the registration form remains available as independent information provided directly by the user.",
+        "Historical database records: temporarily disabling UTM does not mean the portal never processed UTM previously or that historical records were automatically erased from Supabase. Accounts created earlier may still retain historical attribution entries in account metadata and the profiles table. To request erasure of historical UTM data from your account, please contact kontakt@wolnemoce.com. Any future re-activation of UTM attribution requires a separate decision, accountability and retention rules, and updated user notice.",
       ],
     },
     {
@@ -123,7 +123,7 @@ export const privacyPolicyEn: PrivacyPolicyDocument = {
         "Personal data may be disclosed solely to the extent necessary for the described purposes to the following categories of recipients and providers actually used by the portal:",
       ],
       bullets: [
-        "Supabase — PostgreSQL database hosting, user authentication (Supabase Auth) and private file storage (Supabase Storage),",
+        "Supabase — PostgreSQL database hosting, user authentication (Supabase Auth) and file storage (both public showcase project images and private RFQ attachments),",
         "Vercel — web application hosting, edge routing and technical server logs (Vercel Web Analytics is not integrated in the application code),",
         "Google (Google OAuth) — solely where the user chooses optional sign-in or sign-up via a Google account (authentication mechanism only, without transferring UTM attribution),",
         "SMTP e-mail provider — delivery of transactional messages, inquiry notifications and responses to contact form submissions,",
@@ -154,8 +154,8 @@ export const privacyPolicyEn: PrivacyPolicyDocument = {
       ],
       bullets: [
         "account, company profile, offer, production request, expression of interest and RFQ data: for the duration of portal use and account existence, and after account deletion or termination of cooperation for the period necessary to fulfill legal obligations and establish, exercise or defend claims,",
-        "optional UTM attribution data stored on the device (wm_utm): up to 30 days, and no longer than consent validity (180 days) or until consent is withdrawn; consent preference record (wm_cookie_consent): 180 days; language preference (wm_locale): 365 days; temporary RFQ draft in sessionStorage: until form submission or closing the browser tab,",
-        "optional UTM attribution data saved in the Supabase database during e-mail registration: the portal does not currently run automated periodic deletion of these database fields, so they remain stored with the account record until account deletion, fulfillment of a user erasure request or implementation of an automated retention policy,",
+        "browser-stored data: language preference (wm_locale) — browser cookie with a native 365-day lifetime; cookie banner choice (wm_cookie_consent) — 180-day validity period for the cookie plus a copy in localStorage (localStorage has no native automatic browser expiration; after 180 days the application rejects the expired consent and stops using it, though reading alone does not physically delete the localStorage entry — physical removal or replacement occurs upon saving a new choice, invalidation on write error, or manual site-data deletion by the user); temporary RFQ draft in tab session storage — until form submission or closing the tab; legacy wm_utm entry — temporarily disabled (no new entries are created, while older wm_utm entries are selectively removed by the application from cookies and localStorage within browser capabilities; if re-enabled in the future, maximum validity is 30 days and never longer than the 180-day consent validity),",
+        "historical UTM attribution data saved earlier in the Supabase database: in safe mode the portal does not store new UTM values in managed registration flows; previously saved records are not yet automatically deleted and remain stored with the account until account deletion, fulfillment of a user erasure request or implementation of a retention and anonymization procedure,",
         "contact correspondence and reports: for the period necessary to handle the matter and safeguard potential claims,",
         "technical and security logs: for the period necessary to maintain security, diagnose errors and prevent abuse,",
         "accounting and tax records (if paid services are introduced in the future): for the period required by applicable tax and accounting laws.",
@@ -193,7 +193,7 @@ export const privacyPolicyEn: PrivacyPolicyDocument = {
       id: "security-and-rfq-attachments",
       title: "Data Security and RFQ Attachments",
       paragraphs: [
-        "The Controller applies technical and organizational measures appropriate to the risk, including encrypted data transmission, user authentication, database Row Level Security (RLS), private file storage buckets and time-limited access links (Signed URLs).",
+        "The Controller applies technical and organizational measures appropriate to the risk, including encrypted data transmission, user authentication and database access controls. Public company project showcase photos are stored in a separate public storage bucket, whereas private RFQ attachments are stored in private storage and shared solely via time-limited access links (Signed URLs).",
         "Users should safeguard their account credentials and avoid sharing temporary attachment links with unauthorized parties.",
         "When submitting requests for quotation (RFQs), users should not upload excessive personal data or documentation they are not authorized to share. The user is responsible for the lawfulness of submitting technical drawings, specifications and other attachments.",
       ],

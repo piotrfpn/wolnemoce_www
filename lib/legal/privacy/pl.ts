@@ -50,7 +50,7 @@ export const privacyPolicyPl: PrivacyPolicyDocument = {
         "treści biznesowe: oferty wolnych mocy produkcyjnych, opisy i zdjęcia przykładowych realizacji, zapytania ofertowe (RFQ), zapytania produkcyjne (tytuł, branża, rodzaj usługi, opis potrzeby, parametry, termin, ogólna lokalizacja, preferowany region i opcjonalny budżet) oraz zgłoszenia zainteresowania,",
         "załączniki RFQ i metadane plików przesyłanych w ramach zapytań,",
         "dobrowolna odpowiedź w ankiecie źródła pozyskania („Skąd o nas wiesz?” — pole referral_source), podawana niezależnie od zgody marketingowej,",
-        "opcjonalne dane atrybucji kampanii UTM (utm_source, utm_medium, utm_campaign, utm_content) — wyłącznie przy rejestracji przez e-mail i wyłącznie wtedy, gdy użytkownik uprzednio udzielił ważnej zgody marketingowej w schemacie V3,",
+        "opcjonalne dane atrybucji kampanii UTM (utm_source, utm_medium, utm_campaign, utm_content) — funkcja jest obecnie czasowo wyłączona w trybie ochronnym (portal nie zapisuje nowych danych UTM w obsługiwanych procesach rejestracji); w bazie danych mogą jednak nadal znajdować się historyczne zapisy UTM z wcześniejszego okresu działania serwisu,",
         "dane techniczne i uwierzytelniania: identyfikatory konta Supabase (np. user_id, company_id), dane sesji, logi serwera, adres IP, informacje o przeglądarce oraz statusy moderacji i notatki administracyjne.",
       ],
       afterBulletsParagraphs: [
@@ -70,7 +70,7 @@ export const privacyPolicyPl: PrivacyPolicyDocument = {
         "Bezpieczeństwo IT, logi techniczne, moderacja treści, przeciwdziałanie nadużyciom oraz operacyjne powiadomienia dla administratorów portalu: art. 6 ust. 1 lit. f RODO (prawnie uzasadniony interes Administratora polegający na ochronie serwisu, kont i użytkowników).",
         "Obsługa formularza kontaktowego, zgłoszeń naruszeń, reklamacji oraz zapytań dotyczących usług partnerskich (np. Credos lub LogiMarket — wyłącznie na wyraźne zapytanie użytkownika): art. 6 ust. 1 lit. b RODO (działania przed zawarciem umowy) lub art. 6 ust. 1 lit. f RODO (obsługa korespondencji biznesowej).",
         "Dobrowolna ankieta „Skąd o nas wiesz?” (referral_source): art. 6 ust. 1 lit. f RODO (prawnie uzasadniony interes w postaci podstawowej, zagregowanej oceny kanałów dotarcia portalu na podstawie informacji dobrowolnie przekazanej przez użytkownika).",
-        "Opcjonalna atrybucja marketingowa UTM przy rejestracji przez e-mail: art. 6 ust. 1 lit. a RODO (uprzednia, dobrowolna zgoda marketingowa użytkownika w schemacie V3) w związku z art. 399 Prawa komunikacji elektronicznej w zakresie zapisu na urządzeniu końcowym.",
+        "Opcjonalna atrybucja marketingowa UTM (obecnie czasowo wyłączona): w przypadku ewentualnego ponownego uruchomienia w przyszłości — wyłącznie na podstawie uprzedniej, dobrowolnej zgody użytkownika (art. 6 ust. 1 lit. a RODO) w związku z art. 399 Prawa komunikacji elektronicznej; dla ewentualnych historycznych zapisów w bazie danych użytkownik może w każdej chwili żądać ich usunięcia.",
         "Ustalenie, dochodzenie lub obrona roszczeń: art. 6 ust. 1 lit. f RODO.",
         "Obowiązki prawne, księgowe i podatkowe (wyłącznie w zakresie, w jakim wystąpią rozliczenia lub ustawowy obowiązek przechowywania dokumentów): art. 6 ust. 1 lit. c RODO.",
       ],
@@ -92,19 +92,19 @@ export const privacyPolicyPl: PrivacyPolicyDocument = {
         "Użytkownik lub firma może dodać w profilu opisy i zdjęcia przykładowych realizacji, które po przejściu moderacji mogą być widoczne publicznie na stronie profilu firmy.",
       ],
       bullets: [
-        "Zdjęcia realizacji są przechowywane w infrastrukturze Supabase Storage.",
+        "Zdjęcia przykładowych realizacji są przechowywane w publicznym zasobie plikowym (publiczny bucket Supabase Storage company-project-images) przeznaczonym do publicznej prezentacji na stronie profilu firmy — nie są plikami prywatnymi i nie wymagają czasowych linków dostępowych.",
         "Użytkownik nie powinien zamieszczać danych osobowych osób trzecich, danych klientów ani materiałów objętych NDA bez wymaganej podstawy prawnej lub zgody.",
         "Zakres publikowanych informacji powinien ograniczać się do danych, które przedsiębiorstwo ma prawo ujawnić publicznie.",
       ],
     },
     {
       id: "utm-attribution-and-no-ad-profiling",
-      title: "Opcjonalna atrybucja UTM i brak profilowania reklamowego",
+      title: "Czasowo wyłączona atrybucja UTM i brak profilowania reklamowego",
       paragraphs: [
-        "Portal nie uruchamia obecnie zewnętrznych narzędzi analitycznych ani reklamowych: Google Analytics 4 (GA4) oraz Meta Pixel są nieaktywne. Serwis nie prowadzi profilowania reklamowego, remarketingu ani sprzedaży danych podmiotom reklamowym.",
-        "WolneMoce posiada opcjonalny mechanizm własnej atrybucji kampanii UTM (wyłącznie cztery parametry: utm_source, utm_medium, utm_campaign, utm_content). Parametry UTM nie są zapisywane na urządzeniu ani wykorzystywane bez uprzedniej, ważnej zgody marketingowej w schemacie V3 (domyślnie odznaczonej).",
-        "Przy rejestracji przez e-mail, wyłącznie przy aktywnej zgodzie V3 i ważnej kopercie UTM V2 (maksymalnie 30 dni, nie dłużej niż 180-dniowa ważność zgody), zweryfikowane parametry UTM mogą zostać zapisane w bazie danych Supabase w powiązaniu z kontem (w metadanych konta Auth oraz w tabeli profiles). Rejestracja i logowanie przez Google OAuth nie wykorzystują obecnie automatycznej atrybucji UTM.",
-        "Należy wyraźnie odróżnić dane przechowywane na urządzeniu użytkownika od danych zapisanych wcześniej w bazie danych Supabase: wycofanie zgody marketingowej w ustawieniach cookies usuwa lokalny zapis wm_utm na urządzeniu i zatrzymuje dalszą atrybucję, lecz nie usuwa automatycznie wartości zapisanych wcześniej w koncie w bazie Supabase. W celu usunięcia wcześniej zapisanych danych atrybucji z konta można złożyć wniosek pod adresem kontakt@wolnemoce.com.",
+        "Portal nie uruchamia obecnie zewnętrznych narzędzi analitycznych ani reklamowych: Google Analytics 4 (GA4) oraz Meta Pixel są nieaktywne i nie zbierają danych. Serwis nie prowadzi profilowania reklamowego, remarketingu ani sprzedaży danych podmiotom reklamowym.",
+        "Automatyczna atrybucja kampanii UTM (parametry utm_source, utm_medium, utm_campaign, utm_content) jest przygotowaną funkcją, która obecnie pozostaje czasowo wyłączona. Portal nie przechwytuje nowych parametrów UTM z adresów stron, nie zapisuje nowych wpisów wm_utm na urządzeniu użytkownika i nie zapisuje nowych danych UTM w obsługiwanych procesach rejestracji przez e-mail ani Google OAuth — niezależnie od wcześniejszych ustawień zgód. Starsze zapisy wm_utm w przeglądarce są selektywnie usuwane przez aplikację, o ile ustawienia przeglądarki na to pozwalają.",
+        "Dobrowolna ankieta „Skąd o nas wiesz?” (referral_source) w formularzu rejestracji pozostaje dostępna jako niezależna, dobrowolna informacja podawana bezpośrednio przez użytkownika.",
+        "Dane historyczne w bazie danych: wyłączenie funkcji UTM nie oznacza, że portal nigdy wcześniej nie zapisywał danych UTM ani że historyczne zapisy zostały automatycznie usunięte z bazy Supabase. Dla kont utworzonych wcześniej mogą nadal istnieć historyczne dane atrybucji w metadanych konta oraz w tabeli profili. W celu usunięcia historycznych danych UTM ze swojego konta można złożyć wniosek pod adresem kontakt@wolnemoce.com. Ewentualne ponowne uruchomienie atrybucji UTM w przyszłości wymaga odrębnej decyzji, ustalenia zasad rozliczalności i retencji oraz nowej informacji dla użytkowników.",
       ],
     },
     {
@@ -123,7 +123,7 @@ export const privacyPolicyPl: PrivacyPolicyDocument = {
         "Dane osobowe mogą być przekazywane wyłącznie w zakresie niezbędnym do realizacji opisanych celów następującym kategoriom odbiorców i dostawców faktycznie wykorzystywanych w portalu:",
       ],
       bullets: [
-        "Supabase — hosting bazy danych PostgreSQL, uwierzytelnianie użytkowników (Supabase Auth) oraz prywatne przechowywanie plików (Supabase Storage),",
+        "Supabase — hosting bazy danych PostgreSQL, uwierzytelnianie użytkowników (Supabase Auth) oraz przechowywanie plików (zarówno publicznych zdjęć prezentacyjnych, jak i prywatnych załączników RFQ),",
         "Vercel — hosting aplikacji internetowej, routing brzegowy i logi techniczne serwera (usługa Vercel Web Analytics nie jest zintegrowana w kodzie aplikacji),",
         "Google (Google OAuth) — wyłącznie w przypadku wyboru przez użytkownika opcjonalnego logowania lub rejestracji za pośrednictwem konta Google (mechanizm uwierzytelniania, bez przekazywania atrybucji UTM),",
         "dostawca poczty elektronicznej SMTP — obsługa wysyłki wiadomości transakcyjnych, powiadomień o zapytaniach oraz odpowiedzi na formularz kontaktowy,",
@@ -154,8 +154,8 @@ export const privacyPolicyPl: PrivacyPolicyDocument = {
       ],
       bullets: [
         "dane konta, profilu firmy, ofert, zapytań produkcyjnych, zgłoszeń zainteresowania i RFQ: przez okres korzystania z serwisu i istnienia konta, a po jego usunięciu lub zakończeniu współpracy — przez okres niezbędny do realizacji obowiązków prawnych oraz ustalenia, dochodzenia lub obrony roszczeń,",
-        "opcjonalne dane atrybucji UTM zapisane na urządzeniu (wm_utm): maksymalnie 30 dni, nie dłużej niż ważność zgody (180 dni) lub do chwili wycofania zgody; dane zapisu zgody (wm_cookie_consent): 180 dni; preferencja języka (wm_locale): 365 dni; tymczasowy szkic RFQ w sessionStorage: do wysłania formularza lub zamknięcia karty,",
-        "opcjonalne dane atrybucji UTM zapisane w bazie danych Supabase podczas rejestracji przez e-mail: obecnie portal nie wykonuje automatycznego cyklicznego usuwania tych pól z bazy, dlatego są one przechowywane wraz z rekordem konta do czasu usunięcia konta, uwzględnienia wniosku użytkownika o usunięcie lub wdrożenia automatycznej polityki retencji,",
+        "dane zapisane w przeglądarce użytkownika: preferencja języka (wm_locale) — cookie z natywnym czasem życia 365 dni; decyzja z banera cookies (wm_cookie_consent) — okres ważności 180 dni dla cookie oraz kopia w pamięci localStorage (pamięć localStorage nie wygasa samoczynnie w przeglądarce; po upływie 180 dni aplikacja odrzuca nieważną zgodę i nie wykorzystuje jej dalej, lecz sam odczyt nie usuwa fizycznie wpisu z localStorage — fizyczne usunięcie lub zastąpienie następuje po zapisaniu nowego wyboru, unieważnieniu przy błędzie zapisu albo ręcznym wyczyszczeniu danych witryny przez użytkownika); tymczasowy szkic RFQ w pamięci sesji karty — do wysłania formularza lub zamknięcia karty; historyczny wpis wm_utm — funkcja czasowo wyłączona (nie są tworzone nowe zapisy, natomiast starsze wpisy wm_utm są selektywnie usuwane przez aplikację z cookie i localStorage w granicach możliwości przeglądarki; w przypadku przyszłego przywrócenia funkcji maksymalny termin ważności wynosi 30 dni i nie przekracza 180-dniowej ważności zgody),",
+        "historyczne dane atrybucji UTM zapisane wcześniej w bazie danych Supabase: w trybie ochronnym portal nie zapisuje nowych danych UTM w obsługiwanych procesach rejestracji; istniejące wcześniejsze zapisy nie są jeszcze automatycznie usuwane i pozostają w bazie do czasu usunięcia konta, uwzględnienia wniosku użytkownika o usunięcie lub wdrożenia procedury retencji i anonimizacji,",
         "korespondencja kontaktowa i zgłoszenia: przez okres niezbędny do załatwienia sprawy oraz zabezpieczenia ewentualnych roszczeń,",
         "logi techniczne i bezpieczeństwa: przez okres niezbędny do utrzymania bezpieczeństwa, diagnostyki błędów i przeciwdziałania nadużyciom,",
         "dokumentacja księgowa i podatkowa (jeżeli w przyszłości powstaną rozliczenia płatne): przez okres wymagany przepisami prawa podatkowego i rachunkowego.",
@@ -193,7 +193,7 @@ export const privacyPolicyPl: PrivacyPolicyDocument = {
       id: "security-and-rfq-attachments",
       title: "Bezpieczeństwo danych oraz załączniki RFQ",
       paragraphs: [
-        "Administrator stosuje adekwatne do ryzyka środki techniczne i organizacyjne, w tym szyfrowaną transmisję danych, uwierzytelnianie użytkowników, kontrolę dostępu na poziomie wierszy bazy danych (Row Level Security — RLS), prywatne zasoby plikowe oraz ograniczone czasowo linki dostępowe (Signed URLs).",
+        "Administrator stosuje adekwatne do ryzyka środki techniczne i organizacyjne, w tym szyfrowaną transmisję danych, uwierzytelnianie użytkowników oraz kontrolę dostępu na poziomie bazy danych. Publiczne zdjęcia realizacji firm przechowywane są w odrębnym zasobie publicznym, natomiast prywatne załączniki RFQ przechowywane są w zasobach prywatnych i udostępniane wyłącznie przez ograniczone czasowo linki dostępowe (Signed URLs).",
         "Użytkownik powinien chronić dane dostępowe do swojego konta i nie udostępniać tymczasowych linków do załączników osobom nieuprawnionym.",
         "W ramach zapytań ofertowych (RFQ) użytkownik nie powinien przesyłać nadmiarowych danych osobowych ani dokumentacji, do której udostępnienia nie posiada uprawnień. Użytkownik odpowiada za legalność przekazania rysunków technicznych, specyfikacji i innych załączników.",
       ],

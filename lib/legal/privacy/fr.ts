@@ -50,7 +50,7 @@ export const privacyPolicyFr: PrivacyPolicyDocument = {
         "contenus professionnels : offres de capacités de production disponibles, descriptions et photos de réalisations exemples, demandes de devis (RFQ), demandes de production (titre, secteur, type de prestation, description du besoin, paramètres, délai, localisation générale, région souhaitée et budget optionnel) et manifestations d’intérêt,",
         "pièces jointes RFQ et métadonnées des fichiers transmis dans le cadre des demandes,",
         "réponse volontaire à l’enquête sur la source de découverte (« Comment nous avez-vous connus ? » — champ referral_source), fournie indépendamment du consentement marketing,",
-        "données optionnelles d’attribution de campagnes UTM (utm_source, utm_medium, utm_campaign, utm_content) — uniquement lors de l’inscription par e-mail et uniquement lorsque l’utilisateur a préalablement donné un consentement marketing valide selon le schéma V3,",
+        "données optionnelles d’attribution de campagnes UTM (utm_source, utm_medium, utm_campaign, utm_content) — cette fonctionnalité est actuellement temporairement désactivée en mode de protection (le portail n’enregistre pas de nouvelles données UTM dans les parcours d’inscription gérés) ; toutefois, des enregistrements UTM historiques antérieurs peuvent subsister en base de données,",
         "données techniques et d’authentification : identifiants de compte Supabase (p. ex. user_id, company_id), données de session, journaux serveur, adresse IP, informations sur le navigateur ainsi que statuts de modération et notes administratives.",
       ],
       afterBulletsParagraphs: [
@@ -70,7 +70,7 @@ export const privacyPolicyFr: PrivacyPolicyDocument = {
         "Sécurité informatique, journaux techniques, modération des contenus, prévention des abus et notifications opérationnelles destinées aux administrateurs du portail : art. 6, par. 1, point f) RGPD (intérêt légitime du Responsable à protéger le service, les comptes et les utilisateurs).",
         "Traitement du formulaire de contact, signalements d’abus, réclamations et demandes portant sur des services partenaires (p. ex. Credos ou LogiMarket — uniquement sur demande explicite de l’utilisateur) : art. 6, par. 1, point b) RGPD (mesures précontractuelles) ou art. 6, par. 1, point f) RGPD (gestion de la correspondance commerciale).",
         "Enquête volontaire « Comment nous avez-vous connus ? » (referral_source) : art. 6, par. 1, point f) RGPD (intérêt légitime consistant en une évaluation basique et agrégée des canaux d’acquisition sur la base d’informations fournies volontairement par l’utilisateur).",
-        "Attribution marketing UTM optionnelle lors de l’inscription par e-mail : art. 6, par. 1, point a) RGPD (consentement marketing préalable et volontaire selon le schéma V3) en lien avec l’art. 399 de la loi polonaise sur les communications électroniques (PKE) pour le stockage sur l’équipement terminal.",
+        "Attribution marketing UTM optionnelle (actuellement temporairement désactivée) : en cas de réactivation future, uniquement sur la base d’un consentement préalable et libre de l’utilisateur (art. 6, par. 1, point a) RGPD) en lien avec l’art. 399 PKE ; pour tout enregistrement historique en base de données, l’utilisateur peut en demander l’effacement à tout moment.",
         "Constatation, exercice ou défense de droits en justice : art. 6, par. 1, point f) RGPD.",
         "Obligations légales, comptables et fiscales (uniquement dans la mesure où des règlements payants ou obligations légales de conservation s’appliquent) : art. 6, par. 1, point c) RGPD.",
       ],
@@ -92,19 +92,19 @@ export const privacyPolicyFr: PrivacyPolicyDocument = {
         "Un utilisateur ou une entreprise peut ajouter sur son profil des descriptions et photos de réalisations qui, après modération, peuvent être visibles publiquement sur la page du profil de l’entreprise.",
       ],
       bullets: [
-        "Les photos de réalisations sont stockées dans l’infrastructure Supabase Storage.",
+        "Les photos de réalisations sont stockées dans un espace public de fichiers (bucket public Supabase Storage company-project-images) destiné à l’affichage public sur la page du profil de l’entreprise — elles ne constituent pas des fichiers privés et n’utilisent pas de liens d’accès temporaires.",
         "L’utilisateur ne doit pas publier de données personnelles de tiers, de données clients ou de documents soumis à NDA sans base juridique ou consentement requis.",
         "Le contenu publié doit être limité aux informations que l’entreprise est autorisée à divulguer publiquement.",
       ],
     },
     {
       id: "utm-attribution-and-no-ad-profiling",
-      title: "Attribution UTM optionnelle et absence de profilage publicitaire",
+      title: "Attribution UTM temporairement désactivée et absence de profilage publicitaire",
       paragraphs: [
-        "Le portail n’active actuellement aucun outil externe d’analyse ou de publicité : Google Analytics 4 (GA4) et Meta Pixel sont inactifs. Le service ne pratique ni profilage publicitaire, ni remarketing, ni vente de données à des acteurs publicitaires.",
-        "WolneMoce intègre un mécanisme optionnel interne d’attribution de campagnes UTM (strictement limité à quatre paramètres : utm_source, utm_medium, utm_campaign, utm_content). Les paramètres UTM ne sont ni enregistrés sur l’appareil ni utilisés sans consentement marketing préalable et valide selon le schéma V3 (décoché par défaut).",
-        "Lors de l’inscription par e-mail, uniquement en présence d’un consentement V3 valide et d’une enveloppe UTM V2 valide (30 jours maximum, sans dépasser la durée de validité de 180 jours du consentement), les paramètres UTM vérifiés peuvent être enregistrés dans la base de données Supabase en lien avec le compte (dans les métadonnées Auth et dans la table profiles). L’inscription et la connexion via Google OAuth n’utilisent actuellement pas d’attribution UTM automatique.",
-        "Une distinction claire doit être faite entre les données stockées sur l’appareil de l’utilisateur et celles précédemment enregistrées dans la base Supabase : le retrait du consentement marketing dans les paramètres cookies supprime l’entrée locale wm_utm sur l’appareil et arrête toute attribution future, mais n’efface pas automatiquement les valeurs précédemment enregistrées sur le compte dans Supabase. Pour demander l’effacement des données d’attribution déjà enregistrées sur votre compte, contactez kontakt@wolnemoce.com.",
+        "Le portail n’active actuellement aucun outil externe d’analyse ou de publicité : Google Analytics 4 (GA4) et Meta Pixel sont inactifs et ne collectent aucune donnée. Le service ne pratique ni profilage publicitaire, ni remarketing, ni vente de données à des acteurs publicitaires.",
+        "L’attribution automatique de campagnes UTM (utm_source, utm_medium, utm_campaign, utm_content) est une fonctionnalité préparée actuellement temporairement désactivée. Le portail ne capture aucun nouveau paramètre UTM depuis les adresses de pages, n’écrit aucune nouvelle entrée wm_utm sur l’appareil et n’enregistre aucune nouvelle donnée UTM dans les parcours gérés d’inscription par e-mail ou via Google OAuth — quels que soient les choix de consentement antérieurs. Les anciens enregistrements wm_utm présents dans le navigateur sont supprimés sélectivement lorsque le navigateur l’autorise.",
+        "L’enquête volontaire « Comment nous avez-vous connus ? » (referral_source) du formulaire d’inscription demeure disponible en tant qu’information indépendante fournie librement par l’utilisateur.",
+        "Données historiques en base de données : la désactivation temporaire des UTM ne signifie pas que le portail n’a jamais traité d’UTM auparavant ni que les enregistrements historiques ont été supprimés automatiquement de Supabase. Les comptes créés antérieurement peuvent encore conserver des données d’attribution historiques dans les métadonnées de compte et la table des profils. Pour demander l’effacement des données UTM historiques de votre compte, écrivez à kontakt@wolnemoce.com. Toute réactivation ultérieure exigera une décision distincte, des règles de responsabilité et de conservation, ainsi qu’une information actualisée.",
       ],
     },
     {
@@ -123,7 +123,7 @@ export const privacyPolicyFr: PrivacyPolicyDocument = {
         "Les données personnelles peuvent être transmises uniquement dans la mesure nécessaire aux finalités décrites aux catégories suivantes de destinataires et de prestataires effectivement utilisés par le portail :",
       ],
       bullets: [
-        "Supabase — hébergement de base de données PostgreSQL, authentification des utilisateurs (Supabase Auth) et stockage privé de fichiers (Supabase Storage),",
+        "Supabase — hébergement de base de données PostgreSQL, authentification des utilisateurs (Supabase Auth) et stockage de fichiers (à la fois photos publiques de réalisations et pièces jointes privées RFQ),",
         "Vercel — hébergement de l’application web, routage périphérique et journaux serveur techniques (Vercel Web Analytics n’est pas intégré dans le code de l’application),",
         "Google (Google OAuth) — uniquement lorsque l’utilisateur choisit la connexion ou l’inscription optionnelle via un compte Google (mécanisme d’authentification uniquement, sans transfert d’attribution UTM),",
         "fournisseur de messagerie SMTP — envoi d’e-mails transactionnels, notifications de demandes et réponses au formulaire de contact,",
@@ -154,8 +154,8 @@ export const privacyPolicyFr: PrivacyPolicyDocument = {
       ],
       bullets: [
         "données de compte, profil d’entreprise, offres, demandes de production, manifestations d’intérêt et RFQ : pendant toute la durée d’utilisation du service et d’existence du compte, puis après suppression ou fin de collaboration pendant la durée nécessaire au respect des obligations légales ainsi qu’à la constatation, l’exercice ou la défense de droits en justice,",
-        "données optionnelles d’attribution UTM sur l’appareil (wm_utm) : 30 jours maximum, sans jamais dépasser la validité du consentement (180 jours) ni survivre au retrait du consentement ; enregistrement du consentement (wm_cookie_consent) : 180 jours ; préférence de langue (wm_locale) : 365 jours ; brouillon temporaire RFQ dans sessionStorage : jusqu’à l’envoi du formulaire ou la fermeture de l’onglet,",
-        "données optionnelles d’attribution UTM enregistrées dans la base de données Supabase lors de l’inscription par e-mail : le portail n’exécute pas actuellement de suppression périodique automatique de ces champs en base de données ; elles sont donc conservées avec le compte jusqu’à la suppression du compte, le traitement d’une demande d’effacement ou la mise en place d’une politique de rétention automatisée,",
+        "données stockées dans le navigateur : préférence de langue (wm_locale) — cookie d’une durée native de 365 jours ; choix du bandeau cookies (wm_cookie_consent) — validité de 180 jours pour le cookie et copie dans localStorage (localStorage n’expire pas automatiquement dans le navigateur ; passé 180 jours, l’application rejette le consentement expiré et ne l’utilise plus, mais la simple lecture ne supprime pas physiquement l’entrée dans localStorage — la suppression physique ou le remplacement intervient lors de l’enregistrement d’un nouveau choix, d’une invalidation après erreur d’écriture ou d’un effacement manuel des données du site par l’utilisateur) ; brouillon temporaire RFQ dans le stockage de session de l’onglet — jusqu’à l’envoi ou la fermeture de l’onglet ; ancienne entrée wm_utm — temporairement désactivée (aucun nouvel enregistrement, tandis que les anciennes entrées wm_utm sont supprimées sélectivement par l’application des cookies et de localStorage dans les limites du navigateur ; en cas de réactivation future, validité maximale de 30 jours dans la limite des 180 jours du consentement),",
+        "données historiques d’attribution UTM enregistrées antérieurement dans Supabase : en mode de protection, le portail n’enregistre pas de nouvelles valeurs UTM dans les parcours d’inscription gérés ; les enregistrements antérieurs ne sont pas encore supprimés automatiquement et restent liés au compte jusqu’à la suppression du compte, le traitement d’une demande d’effacement ou la mise en place d’une procédure de rétention et d’anonymisation,",
         "correspondances de contact et signalements : pendant la durée nécessaire au traitement du dossier et à la sauvegarde d’éventuels droits,",
         "journaux techniques et de sécurité : pendant la durée nécessaire au maintien de la sécurité, au diagnostic d’erreurs et à la prévention des abus,",
         "documents comptables et fiscaux (en cas de services payants ultérieurs) : pendant la durée légale imposée par la réglementation fiscale et comptable.",
@@ -193,7 +193,7 @@ export const privacyPolicyFr: PrivacyPolicyDocument = {
       id: "security-and-rfq-attachments",
       title: "Sécurité des données et pièces jointes RFQ",
       paragraphs: [
-        "Le Responsable met en œuvre des mesures techniques et organisationnelles adaptées au risque, notamment la transmission chiffrée des données, l’authentification des utilisateurs, le contrôle d’accès au niveau des lignes de base de données (Row Level Security — RLS), le stockage privé des fichiers et les liens d’accès temporaires (Signed URLs).",
+        "Le Responsable met en œuvre des mesures techniques et organisationnelles adaptées au risque, notamment la transmission chiffrée des données, l’authentification des utilisateurs et les contrôles d’accès en base de données. Les photos publiques de réalisations d’entreprises sont stockées dans un espace public distinct, tandis que les pièces jointes privées RFQ sont conservées dans un stockage privé accessible uniquement via des liens temporaires (Signed URLs).",
         "L’utilisateur doit protéger ses identifiants de connexion et ne pas partager les liens temporaires vers des pièces jointes avec des personnes non autorisées.",
         "Dans le cadre des demandes de devis (RFQ), l’utilisateur ne doit pas transmettre de données personnelles excessives ni de documents qu’il n’est pas autorisé à divulguer. L’utilisateur est responsable de la licéité de la transmission des plans techniques, spécifications et autres pièces jointes.",
       ],

@@ -50,7 +50,7 @@ export const privacyPolicyEs: PrivacyPolicyDocument = {
         "contenidos comerciales: ofertas de capacidad productiva libre, descripciones y fotografías de proyectos de ejemplo, solicitudes de presupuesto (RFQ), solicitudes de producción (título, sector, tipo de servicio, descripción de la necesidad, parámetros, plazo, ubicación general, región preferida y presupuesto opcional) y manifestaciones de interés,",
         "archivos adjuntos de RFQ y metadatos de los archivos cargados en las consultas,",
         "respuesta voluntaria a la encuesta sobre el origen de captación («¿Cómo nos conociste?» — campo referral_source), facilitada con independencia del consentimiento de marketing,",
-        "datos opcionales de atribución de campañas UTM (utm_source, utm_medium, utm_campaign, utm_content) — únicamente en el registro por correo electrónico y solo cuando el usuario haya otorgado previamente un consentimiento de marketing válido bajo el esquema V3,",
+        "datos opcionales de atribución de campañas UTM (utm_source, utm_medium, utm_campaign, utm_content) — esta función permanece temporalmente desactivada en modo de protección (el portal no registra nuevos datos UTM en los flujos de registro gestionados); no obstante, pueden conservarse en la base de datos registros UTM históricos guardados anteriormente,",
         "datos técnicos y de autenticación: identificadores de cuenta Supabase (p. ej., user_id, company_id), datos de sesión, registros del servidor, dirección IP, información del navegador, así como estados de moderación y notas administrativas.",
       ],
       afterBulletsParagraphs: [
@@ -70,7 +70,7 @@ export const privacyPolicyEs: PrivacyPolicyDocument = {
         "Seguridad informática, registros técnicos, moderación de contenidos, prevención de abusos y notificaciones operativas para administradores del portal: art. 6.1.f) RGPD (interés legítimo del Responsable en proteger el servicio, las cuentas y los usuarios).",
         "Atención de consultas del formulario de contacto, denuncias de infracciones, reclamaciones y consultas sobre servicios de socios (p. ej., Credos o LogiMarket — únicamente a solicitud expresa del usuario): art. 6.1.b) RGPD (medidas precontractuales) o art. 6.1.f) RGPD (gestión de correspondencia comercial).",
         "Encuesta voluntaria «¿Cómo nos conociste?» (referral_source): art. 6.1.f) RGPD (interés legítimo en una evaluación básica y agregada de los canales de captación a partir de información facilitada voluntariamente por el usuario).",
-        "Atribución de marketing UTM opcional durante el registro por correo electrónico: art. 6.1.a) RGPD (consentimiento de marketing previo y voluntario del usuario bajo el esquema V3) en relación con el art. 399 de la Ley polaca de Comunicaciones Electrónicas (PKE) respecto al almacenamiento en el equipo terminal.",
+        "Atribución de marketing UTM opcional (actualmente desactivada temporalmente): en caso de reactivación futura, únicamente con consentimiento previo y voluntario del usuario (art. 6.1.a) RGPD) en relación con el art. 399 PKE; respecto a posibles registros históricos en la base de datos, el usuario puede solicitar su supresión en cualquier momento.",
         "Formulación, ejercicio o defensa de reclamaciones legales: art. 6.1.f) RGPD.",
         "Obligaciones legales, contables y fiscales (únicamente en la medida en que surjan liquidaciones de pago u obligaciones legales de conservación documental): art. 6.1.c) RGPD.",
       ],
@@ -92,19 +92,19 @@ export const privacyPolicyEs: PrivacyPolicyDocument = {
         "El usuario o la empresa puede añadir en su perfil descripciones y fotografías de proyectos realizados que, tras superar la moderación, podrán ser visibles públicamente en la página del perfil empresarial.",
       ],
       bullets: [
-        "Las fotografías de proyectos se almacenan en la infraestructura de Supabase Storage.",
+        "Las fotografías de proyectos de ejemplo se almacenan en un espacio de almacenamiento público (bucket público company-project-images en Supabase Storage) destinado a su visualización pública en el perfil de la empresa — no son archivos privados y no utilizan enlaces de acceso temporales.",
         "El usuario no debe incluir datos personales de terceros, datos de clientes ni materiales sujetos a acuerdos de confidencialidad (NDA) sin la base jurídica o el consentimiento requeridos.",
         "El contenido publicado debe limitarse a la información que la empresa tiene derecho a divulgar públicamente.",
       ],
     },
     {
       id: "utm-attribution-and-no-ad-profiling",
-      title: "Atribución UTM opcional y ausencia de elaboración de perfiles publicitarios",
+      title: "Atribución UTM temporalmente desactivada y ausencia de perfiles publicitarios",
       paragraphs: [
-        "El portal no ejecuta actualmente herramientas externas de analítica ni publicidad: Google Analytics 4 (GA4) y Meta Pixel permanecen inactivos. El servicio no realiza elaboración de perfiles publicitarios, remarketing ni venta de datos a entidades publicitarias.",
-        "WolneMoce dispone de un mecanismo opcional propio de atribución de campañas UTM (limitado estrictamente a cuatro parámetros: utm_source, utm_medium, utm_campaign, utm_content). Los parámetros UTM no se almacenan en el dispositivo ni se utilizan sin el consentimiento de marketing previo y válido bajo el esquema V3 (desmarcado por defecto).",
-        "Durante el registro por correo electrónico, únicamente cuando exista consentimiento V3 válido y un sobre UTM V2 válido (máximo 30 días y nunca superior a la vigencia de 180 días del consentimiento), los parámetros UTM verificados pueden guardarse en la base de datos Supabase asociados a la cuenta (en los metadatos de cuenta Auth y en la tabla profiles). El registro y el inicio de sesión mediante Google OAuth no utilizan actualmente atribución UTM automática.",
-        "Debe distinguirse claramente entre los datos almacenados en el dispositivo del usuario y los datos guardados previamente en la base de datos Supabase: retirar el consentimiento de marketing en la configuración de cookies elimina el registro local wm_utm del dispositivo y detiene cualquier atribución futura, pero no borra automáticamente los valores guardados previamente en la cuenta en Supabase. Para solicitar la supresión de datos de atribución ya registrados en su cuenta, puede escribir a kontakt@wolnemoce.com.",
+        "El portal no ejecuta actualmente herramientas externas de analítica ni publicidad: Google Analytics 4 (GA4) y Meta Pixel permanecen inactivos y no recopilan datos. El servicio no realiza elaboración de perfiles publicitarios, remarketing ni venta de datos a entidades publicitarias.",
+        "La atribución automática de campañas UTM (utm_source, utm_medium, utm_campaign, utm_content) es una función preparada que permanece temporalmente desactivada. El portal no captura nuevos parámetros UTM de las direcciones de página, no escribe nuevas entradas wm_utm en el dispositivo y no guarda nuevos datos UTM en los flujos gestionados de registro por correo electrónico ni mediante Google OAuth — con independencia de preferencias anteriores. Los registros antiguos wm_utm en el navegador se eliminan selectivamente cuando la configuración del navegador lo permite.",
+        "La encuesta voluntaria «¿Cómo nos conociste?» (referral_source) del formulario de registro sigue disponible como información independiente proporcionada directamente por el usuario.",
+        "Datos históricos en la base de datos: la desactivación temporal de UTM no significa que el portal nunca haya tratado UTM anteriormente ni que los registros históricos hayan sido borrados automáticamente de Supabase. Las cuentas creadas anteriormente pueden seguir conservando datos históricos de atribución en los metadatos de cuenta y en la tabla de perfiles. Para solicitar la supresión de datos históricos de atribución de su cuenta puede escribir a kontakt@wolnemoce.com. Cualquier reactivación futura exigirá una decisión separada, reglas de responsabilidad y conservación, e información actualizada.",
       ],
     },
     {
@@ -123,7 +123,7 @@ export const privacyPolicyEs: PrivacyPolicyDocument = {
         "Los datos personales podrán comunicarse únicamente en la medida necesaria para las finalidades descritas a las siguientes categorías de destinatarios y proveedores efectivamente utilizados en el portal:",
       ],
       bullets: [
-        "Supabase — alojamiento de base de datos PostgreSQL, autenticación de usuarios (Supabase Auth) y almacenamiento privado de archivos (Supabase Storage),",
+        "Supabase — alojamiento de base de datos PostgreSQL, autenticación de usuarios (Supabase Auth) y almacenamiento de archivos (tanto fotografías públicas de proyectos como adjuntos privados de RFQ),",
         "Vercel — alojamiento de la aplicación web, enrutamiento en el borde y registros técnicos del servidor (Vercel Web Analytics no está integrado en el código de la aplicación),",
         "Google (Google OAuth) — únicamente cuando el usuario opta por iniciar sesión o registrarse mediante una cuenta de Google (mecanismo de autenticación exclusivamente, sin transferencia de atribución UTM),",
         "proveedor de correo electrónico SMTP — envío de mensajes transaccionales, notificaciones de consultas y respuestas al formulario de contacto,",
@@ -154,8 +154,8 @@ export const privacyPolicyEs: PrivacyPolicyDocument = {
       ],
       bullets: [
         "datos de cuenta, perfil de empresa, ofertas, solicitudes de producción, manifestaciones de interés y RFQ: durante el tiempo de uso del servicio y vigencia de la cuenta y, tras su supresión o cese de la colaboración, durante el plazo necesario para cumplir obligaciones legales y formular, ejercer o defender reclamaciones,",
-        "datos opcionales de atribución UTM almacenados en el dispositivo (wm_utm): máximo 30 días, y nunca más allá de la vigencia del consentimiento (180 días) o hasta su retirada; registro de consentimiento (wm_cookie_consent): 180 días; preferencia de idioma (wm_locale): 365 días; borrador temporal de RFQ en sessionStorage: hasta el envío del formulario o el cierre de la pestaña del navegador,",
-        "datos opcionales de atribución UTM guardados en la base de datos Supabase durante el registro por correo electrónico: el portal no ejecuta actualmente un borrado periódico automático de estos campos en la base de datos, por lo que permanecen vinculados al registro de la cuenta hasta la supresión de la cuenta, la atención de una solicitud de supresión del usuario o la implantación de una política de retención automatizada,",
+        "datos almacenados en el navegador: preferencia de idioma (wm_locale) — cookie con vigencia nativa de 365 días; elección del banner de cookies (wm_cookie_consent) — validez de 180 días en cookie y copia en localStorage (localStorage no caduca automáticamente en el navegador; transcurridos 180 días la aplicación rechaza el consentimiento caducado y deja de utilizarlo, pero la mera lectura no elimina físicamente la entrada de localStorage — la eliminación física o sustitución se produce al guardar una nueva elección, al invalidarse por error de escritura o al borrar el usuario los datos del sitio en su navegador); borrador temporal de RFQ en memoria de sesión de la pestaña — hasta el envío o cierre de la pestaña; entrada histórica wm_utm — desactivada temporalmente (no se crean nuevos registros, mientras que las entradas antiguas de wm_utm son eliminadas selectivamente por la aplicación de cookies y localStorage dentro de las capacidades del navegador; en caso de reactivación futura, vigencia máxima de 30 días sin superar los 180 días del consentimiento),",
+        "datos históricos de atribución UTM guardados anteriormente en la base de datos Supabase: en modo de protección el portal no guarda nuevos valores UTM en los flujos de registro gestionados; los registros anteriores no se eliminan todavía de forma automática y permanecen asociados a la cuenta hasta su supresión, la atención de una solicitud de supresión o la implantación de un procedimiento de retención y anonimización,",
         "correspondencia de contacto e incidencias: durante el tiempo necesario para atender el asunto y salvaguardar posibles reclamaciones,",
         "registros técnicos y de seguridad: durante el tiempo necesario para mantener la seguridad, diagnosticar errores y prevenir abusos,",
         "documentación contable y fiscal (si en el futuro existieran servicios de pago): durante el plazo exigido por la normativa fiscal y contable aplicable.",
@@ -193,7 +193,7 @@ export const privacyPolicyEs: PrivacyPolicyDocument = {
       id: "security-and-rfq-attachments",
       title: "Seguridad de los datos y archivos adjuntos de RFQ",
       paragraphs: [
-        "El Responsable aplica medidas técnicas y organizativas adecuadas al riesgo, entre ellas transmisión cifrada de datos, autenticación de usuarios, control de acceso a nivel de fila en base de datos (Row Level Security — RLS), almacenamiento privado de archivos y enlaces de acceso temporales (Signed URLs).",
+        "El Responsable aplica medidas técnicas y organizativas adecuadas al riesgo, entre ellas transmisión cifrada de datos, autenticación de usuarios y controles de acceso en base de datos. Las fotografías públicas de proyectos empresariales se almacenan en un repositorio público separado, mientras que los adjuntos privados de RFQ se almacenan en recursos privados accesibles únicamente mediante enlaces temporales (Signed URLs).",
         "El usuario debe proteger sus credenciales de acceso y no compartir enlaces temporales de archivos adjuntos con personas no autorizadas.",
         "En las solicitudes de presupuesto (RFQ), el usuario no debe enviar datos personales excesivos ni documentación para cuya divulgación no cuente con autorización. El usuario es responsable de la licitud de la entrega de planos técnicos, especificaciones y otros adjuntos.",
       ],

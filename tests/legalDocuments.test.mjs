@@ -258,8 +258,6 @@ test("11-14. Retention (30/180/365), UTM V3/V2 classification, device vs DB dist
       assert.ok(text.includes("30"), `Missing 30-day retention in ${docType}/${locale}`);
       assert.ok(text.includes("180"), `Missing 180-day retention in ${docType}/${locale}`);
       assert.ok(text.includes("365"), `Missing 365-day retention in ${docType}/${locale}`);
-      assert.ok(text.includes("V3"), `Missing consent V3 reference in ${docType}/${locale}`);
-      assert.ok(text.includes("V2"), `Missing UTM V2 reference in ${docType}/${locale}`);
       assert.ok(text.includes("utm_source"), `Missing utm_source in ${docType}/${locale}`);
       assert.ok(text.includes("utm_medium"), `Missing utm_medium in ${docType}/${locale}`);
       assert.ok(text.includes("utm_campaign"), `Missing utm_campaign in ${docType}/${locale}`);
@@ -288,11 +286,31 @@ test("11-14. Retention (30/180/365), UTM V3/V2 classification, device vs DB dist
       `Expected 4 paragraphs including company verification scope rule in privacy/${locale}`
     );
 
+    assert.ok(cookieText.includes("V3"), `Missing consent V3 reference in cookies/${locale}`);
+    assert.ok(cookieText.includes("V2"), `Missing UTM V2 reference in cookies/${locale}`);
     assert.ok(cookieText.includes("399"), `Missing PKE art. 399 reference in cookies/${locale}`);
     assert.ok(cookieText.includes("strict opt-in") || cookieText.includes("Strict-Opt-in"), `Missing strict opt-in in cookies/${locale}`);
     assert.ok(cookieText.includes("Google Ads"), `Missing Google Ads non-consent clarification in cookies/${locale}`);
     assert.ok(cookieText.includes("Signed URLs"), `Missing Signed URLs note in cookies/${locale}`);
     assert.ok(cookieText.includes("HttpOnly"), `Missing HttpOnly limitation note in cookies/${locale}`);
+    // LEG-02: Public project showcase bucket explicitly distinguished from private RFQ Signed URLs
+    assert.ok(
+      privacyText.includes("company-project-images"),
+      `Missing LEG-02 public bucket company-project-images in privacy/${locale}`
+    );
+    assert.ok(
+      cookieText.includes("company-project-images"),
+      `Missing LEG-02 public bucket company-project-images in cookies/${locale}`
+    );
+    // LEG-05: localStorage explicitly documented as having no native automatic browser expiry
+    assert.ok(
+      privacyText.includes("localStorage"),
+      `Missing LEG-05 localStorage retention distinction in privacy/${locale}`
+    );
+    assert.ok(
+      cookieText.includes("localStorage"),
+      `Missing LEG-05 localStorage retention distinction in cookies/${locale}`
+    );
   }
 });
 

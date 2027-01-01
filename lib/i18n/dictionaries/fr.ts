@@ -854,13 +854,13 @@ const fr: Dictionary = {
     privacy: {
       title: "Politique de confidentialité",
       description:
-        "Règles de traitement des données personnelles sur le portail B2B WolneMoce : comptes, entreprises, offres, RFQ, attribution UTM optionnelle, prestataires et droits RGPD.",
+        "Règles de traitement des données personnelles sur le portail B2B WolneMoce : comptes, entreprises, offres, RFQ, attribution UTM temporairement désactivée, prestataires et droits RGPD.",
       companyProjects: en.legal.privacy.companyProjects,
     },
     cookies: {
       title: "Politique de cookies",
       description:
-        "Inventaire des cookies et stockages nécessaires sur WolneMoce, consentement strict opt-in V3, attribution UTM optionnelle après consentement marketing et statut inactif de GA4 et Meta Pixel.",
+        "Inventaire des cookies et stockages nécessaires sur WolneMoce, règles de consentement V3 et statut inactif de l’attribution UTM temporairement désactivée, de GA4 et de Meta Pixel.",
     },
   },
   howItWorks: {

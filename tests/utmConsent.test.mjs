@@ -16,7 +16,15 @@ registerHooks({
 });
 
 const analytics = await import("../lib/analytics.ts");
-const utm = await import("../lib/utm.ts");
+const utmModule = await import("../lib/utm.ts");
+// SEC.2.1C.1 separation: production exports enforce UTM Privacy Safe Mode (`UTM_ATTRIBUTION_ENABLED = false`).
+// This suite preserves full regression coverage of the hardened V2/V3 UTM contract reserved for
+// future reactivation (`__FUTURE_UTM_CONTRACT_FOR_TESTS_ONLY`); production Safe Mode is tested
+// directly in `tests/utmSafeMode.test.mjs` (UOFF-01..UOFF-14).
+const utm = {
+  ...utmModule,
+  ...utmModule.__FUTURE_UTM_CONTRACT_FOR_TESTS_ONLY,
+};
 
 function createMockBrowserEnv({
   search = "",

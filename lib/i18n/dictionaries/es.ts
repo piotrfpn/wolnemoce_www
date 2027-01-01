@@ -852,13 +852,13 @@ const es: Dictionary = {
     privacy: {
       title: "Política de privacidad",
       description:
-        "Normas de tratamiento de datos personales en el portal B2B WolneMoce: cuentas, empresas, ofertas, RFQ, atribución UTM opcional, proveedores y derechos RGPD.",
+        "Normas de tratamiento de datos personales en el portal B2B WolneMoce: cuentas, empresas, ofertas, RFQ, atribución UTM temporalmente desactivada, proveedores y derechos RGPD.",
       companyProjects: en.legal.privacy.companyProjects,
     },
     cookies: {
       title: "Política de cookies",
       description:
-        "Inventario de cookies y almacenamiento necesarios en WolneMoce, consentimiento strict opt-in V3, atribución UTM opcional tras consentimiento de marketing y estado inactivo de GA4 y Meta Pixel.",
+        "Inventario de cookies y almacenamiento necesarios en WolneMoce, reglas de consentimiento V3 y estado inactivo de la atribución UTM temporalmente desactivada, GA4 y Meta Pixel.",
     },
   },
   howItWorks: {
