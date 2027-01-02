@@ -1156,6 +1156,19 @@ const pl: Dictionary = {
       myRequests: "Moje zapytania produkcyjne",
       settings: "Ustawienia",
     },
+    referralPrompt: {
+      badge: "Dobrowolna ankieta",
+      title: "Skąd dowiedziałeś się o WolneMoce?",
+      description:
+        "To jednorazowe, dobrowolne pytanie pomaga nam rozwijać platformę. Nie wymaga cookies ani zgód marketingowych.",
+      placeholder: "Wybierz źródło",
+      save: "Zapisz odpowiedź",
+      saving: "Zapisywanie...",
+      skip: "Pomiń",
+      skipping: "Pomijanie...",
+      errorSelect: "Wybierz jedną z opcji z listy lub kliknij Pomiń.",
+      errorGeneric: "Nie udało się zapisać wyboru. Spróbuj ponownie później.",
+    },
     myInterests: {
       title: "Moje zainteresowania",
       description: "Zapytania produkcyjne, do których Twoja firma zgłosiła zainteresowanie realizacją.",

@@ -1148,6 +1148,19 @@ const en: Dictionary = {
       myRequests: "My production requests",
       settings: "Settings",
     },
+    referralPrompt: {
+      badge: "Optional survey",
+      title: "How did you hear about WolneMoce?",
+      description:
+        "This one-time, voluntary question helps us improve the platform. It does not require cookies or marketing consent.",
+      placeholder: "Select a source",
+      save: "Save answer",
+      saving: "Saving...",
+      skip: "Skip",
+      skipping: "Skipping...",
+      errorSelect: "Please choose an option from the list or click Skip.",
+      errorGeneric: "Could not save your choice. Please try again later.",
+    },
     myInterests: {
       title: "My interests",
       description: "Production requests your company expressed interest in.",

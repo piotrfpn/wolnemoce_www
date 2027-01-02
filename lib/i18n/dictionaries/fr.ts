@@ -1071,6 +1071,19 @@ const fr: Dictionary = {
       myRequests: "Mes demandes de production",
       settings: "Paramètres",
     },
+    referralPrompt: {
+      badge: "Enquête facultative",
+      title: "Comment avez-vous connu WolneMoce ?",
+      description:
+        "Cette question unique et volontaire nous aide à améliorer la plateforme. Elle ne nécessite aucun cookie ni consentement marketing.",
+      placeholder: "Choisir une source",
+      save: "Enregistrer la réponse",
+      saving: "Enregistrement...",
+      skip: "Ignorer",
+      skipping: "Ignorer...",
+      errorSelect: "Veuillez choisir une option ou cliquer sur Ignorer.",
+      errorGeneric: "Impossible d'enregistrer votre choix. Réessayez plus tard.",
+    },
     myInterests: {
       title: "Mes intérêts",
       description: "Demandes de production pour lesquelles votre entreprise a exprimé son intérêt.",

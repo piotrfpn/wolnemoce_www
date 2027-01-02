@@ -950,6 +950,18 @@ export type Dictionary = {
       myRequests: string;
       settings: string;
     };
+    referralPrompt: {
+      badge: string;
+      title: string;
+      description: string;
+      placeholder: string;
+      save: string;
+      saving: string;
+      skip: string;
+      skipping: string;
+      errorSelect: string;
+      errorGeneric: string;
+    };
     myInterests: {
       title: string;
       description: string;

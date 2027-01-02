@@ -1,7 +1,12 @@
 import Navbar from "./Navbar";
 import PanelNavLinks from "./PanelNavLinks";
+import VoluntaryReferralPrompt from "./panel/VoluntaryReferralPrompt";
 import { getPanelLocale } from "@/lib/i18n/panelLocale";
 import { getDictionary } from "@/lib/i18n/getDictionary";
+import {
+  fetchMyReferralPromptShouldShow,
+  type ReferralPromptRpcClient,
+} from "@/lib/referralPrompt";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function PanelNavbar() {
@@ -14,12 +19,19 @@ export default async function PanelNavbar() {
 
   let unreadCount = 0;
   let activeCapacityRequestInterestsCount = 0;
+  let showReferralPrompt = false;
   if (user) {
-    const { data: company } = await supabase
-      .from("companies")
-      .select("id")
-      .eq("user_id", user.id)
-      .maybeSingle();
+    const [{ data: company }, shouldShowReferral] = await Promise.all([
+      supabase
+        .from("companies")
+        .select("id")
+        .eq("user_id", user.id)
+        .maybeSingle(),
+      fetchMyReferralPromptShouldShow(
+        supabase as unknown as ReferralPromptRpcClient
+      ),
+    ]);
+    showReferralPrompt = shouldShowReferral;
 
     if (company) {
       const { count } = await supabase
@@ -64,6 +76,12 @@ export default async function PanelNavbar() {
         activeCapacityRequestInterestsCount={activeCapacityRequestInterestsCount}
         labels={navLabels}
       />
+      {showReferralPrompt ? (
+        <VoluntaryReferralPrompt
+          labels={dictionary.panel.referralPrompt}
+          options={dictionary.auth.register.referralOptions}
+        />
+      ) : null}
     </>
   );
 }

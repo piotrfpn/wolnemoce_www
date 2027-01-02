@@ -501,6 +501,19 @@ const zh: Dictionary = {
   },
   panel: {
     ...en.panel,
+    referralPrompt: {
+      badge: "自愿问卷",
+      title: "您是如何得知 WolneMoce 的？",
+      description:
+        "此一次性自愿问题有助于我们改进平台，不需要任何 Cookie 或营销同意。",
+      placeholder: "请选择来源",
+      save: "保存回答",
+      saving: "保存中...",
+      skip: "跳过",
+      skipping: "跳过中...",
+      errorSelect: "请从列表中选择一项，或点击“跳过”。",
+      errorGeneric: "无法保存您的选择，请稍后重试。",
+    },
     common: {
       ...en.panel.common,
       companyPanel: "企业控制面板",

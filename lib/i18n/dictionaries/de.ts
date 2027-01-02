@@ -1086,6 +1086,19 @@ const de: Dictionary = {
       myRequests: "Meine Produktionsanfragen",
       settings: "Einstellungen",
     },
+    referralPrompt: {
+      badge: "Freiwillige Umfrage",
+      title: "Wie haben Sie von WolneMoce erfahren?",
+      description:
+        "Diese einmalige, freiwillige Frage hilft uns, die Plattform zu verbessern. Sie erfordert keine Cookies oder Marketing-Einwilligung.",
+      placeholder: "Quelle auswählen",
+      save: "Antwort speichern",
+      saving: "Speichern...",
+      skip: "Überspringen",
+      skipping: "Wird übersprungen...",
+      errorSelect: "Bitte wählen Sie eine Option oder klicken Sie auf Überspringen.",
+      errorGeneric: "Auswahl konnte nicht gespeichert werden. Bitte versuchen Sie es später erneut.",
+    },
     myInterests: {
       title: "Meine Interessen",
       description: "Produktionsanfragen, an denen Ihr Unternehmen Interesse bekundet hat.",

@@ -111,7 +111,7 @@ export const cookiePolicyZh: CookiePolicyDocument = {
         "不写入新记录：即使此前曾授予营销同意，平台也不会从页面网址捕获新的 UTM 参数，也不会向 Cookie 或 localStorage 写入新的 wm_utm 记录。",
         "选择性清理旧记录：应用加载时会在浏览器技术允许的范围内选择性删除 Cookie 和 localStorage 中可能残留的旧版 wm_utm，且不影响登录会话、wm_locale 语言偏好、wm_cookie_consent 或 RFQ 草稿，亦不修改网址参数。",
         "电子邮件与 Google OAuth 注册保护：在保护模式下，服务器在电子邮件注册中忽略 UTM 参数，Google OAuth 注册与登录亦不执行自动 UTM 归因。缺少归因绝不影响注册或登录。",
-        "独立的自愿问卷：注册表单中的“您是如何得知我们的？”下拉框（referral_source）属于用户主动填写的自愿声明，并非 Cookie，独立运行。",
+        "独立的自愿问卷：用户可在注册时或在登录后于用户面板中一次性自愿说明获知本平台的渠道（“您是如何得知我们的？” / referral_source）。填写回答并非强制要求，也可跳过该问卷。保存回答或跳过记录并非 Cookie，独立运行，并用于避免再次显示该问卷。",
         "面向未来恢复的保留规则：已加固的底层代码（V3 营销同意、最多 4 个字段 utm_source、utm_medium、utm_campaign、utm_content 的 UTM V2 封装、最长 30 天且不超过 180 天同意有效期、拒绝历史记录）保持停用，且无法通过网址参数、Cookie 或环境变量开启。",
       ],
       afterBulletsParagraphs: [

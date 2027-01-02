@@ -1,5 +1,11 @@
 import "server-only";
 
+import {
+  getReferralSourceLabel,
+  normalizeReferralSourceInput,
+  REFERRAL_SOURCE_LABELS_PL,
+  UNKNOWN_REFERRAL_SOURCE_LABEL,
+} from "@/lib/referralPrompt";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const BUSINESS_DASHBOARD_TIME_ZONE = "Europe/Warsaw" as const;
@@ -13,28 +19,11 @@ export type CompanyActivitySort =
   | "last_login_asc"
   | "name_asc";
 
-const ALLOWED_REFERRAL_MAP = new Map<string, string>([
-  ["facebook", "Facebook"],
-  ["instagram", "Instagram"],
-  ["linkedin", "LinkedIn"],
-  ["google", "Google"],
-  ["recommendation", "Polecenie"],
-  ["industry_event", "Wydarzenie branżowe"],
-  ["other", "Inne"],
-]);
-
-export const ALLOWED_REFERRAL_LABELS: Readonly<Record<string, string>> = Object.freeze({
-  facebook: "Facebook",
-  instagram: "Instagram",
-  linkedin: "LinkedIn",
-  google: "Google",
-  recommendation: "Polecenie",
-  industry_event: "Wydarzenie branżowe",
-  other: "Inne",
-});
+export const ALLOWED_REFERRAL_LABELS: Readonly<Record<string, string>> =
+  REFERRAL_SOURCE_LABELS_PL;
 
 const UNKNOWN_REFERRAL_CODE = "unknown" as const;
-const UNKNOWN_REFERRAL_LABEL = "Nieznane źródło" as const;
+const UNKNOWN_REFERRAL_LABEL = UNKNOWN_REFERRAL_SOURCE_LABEL;
 
 const SAFE_SOURCE_ERRORS = {
   init: "Nie udało się zainicjować połączenia administracyjnego.",
@@ -885,9 +874,9 @@ export async function fetchBusinessDashboardReport(
         : "";
       if (raw) {
         withRef += 1;
-        // Strict allowlist Map lookup avoids prototype keys (e.g. "constructor")
+        // Strict allowlist lookup avoids prototype keys (e.g. "constructor")
         // and maps unknown values to a neutral category without leaking raw content.
-        const safeCode = ALLOWED_REFERRAL_MAP.has(raw) ? raw : UNKNOWN_REFERRAL_CODE;
+        const safeCode = normalizeReferralSourceInput(raw) ?? UNKNOWN_REFERRAL_CODE;
         refCounts.set(safeCode, (refCounts.get(safeCode) ?? 0) + 1);
       }
     }
@@ -896,7 +885,10 @@ export async function fetchBusinessDashboardReport(
     byReferralSource = Array.from(refCounts.entries())
       .map(([code, count]) => ({
         code,
-        label: ALLOWED_REFERRAL_MAP.get(code) ?? UNKNOWN_REFERRAL_LABEL,
+        label:
+          code === UNKNOWN_REFERRAL_CODE
+            ? UNKNOWN_REFERRAL_LABEL
+            : getReferralSourceLabel(code, UNKNOWN_REFERRAL_LABEL),
         count,
       }))
       .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "pl"));

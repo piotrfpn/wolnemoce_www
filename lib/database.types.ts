@@ -2689,6 +2689,7 @@ export type Database = {
           last_login_at: string | null
           phone: string | null
           profile_completed: boolean
+          referral_prompt_dismissed_at: string | null
           referral_source: string | null
           role: Database["public"]["Enums"]["user_role"]
           updated_at: string
@@ -2709,6 +2710,7 @@ export type Database = {
           last_login_at?: string | null
           phone?: string | null
           profile_completed?: boolean
+          referral_prompt_dismissed_at?: string | null
           referral_source?: string | null
           role?: Database["public"]["Enums"]["user_role"]
           updated_at?: string
@@ -2729,6 +2731,7 @@ export type Database = {
           last_login_at?: string | null
           phone?: string | null
           profile_completed?: boolean
+          referral_prompt_dismissed_at?: string | null
           referral_source?: string | null
           role?: Database["public"]["Enums"]["user_role"]
           updated_at?: string
@@ -3062,6 +3065,14 @@ export type Database = {
           is_verified: boolean
           region: string | null
         }[]
+      }
+      get_my_referral_prompt_status: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      submit_my_referral_source: {
+        Args: { p_action: string; p_referral_source?: string | null }
+        Returns: Json
       }
       get_my_capacity_requests: {
         Args: { p_company_id: string }

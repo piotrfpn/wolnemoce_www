@@ -7,6 +7,7 @@ import {
   fetchAdminUtmReport,
   UTM_SAFE_MODE_NOTICE,
 } from "@/lib/admin/utmReport";
+import { getReferralSourceLabel } from "@/lib/referralPrompt";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -250,7 +251,7 @@ export default async function AdminUtmPage({
                     key={item.label}
                     className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-[#1a5f3c]"
                   >
-                    <span>{item.label}</span>
+                    <span>{getReferralSourceLabel(item.label)}</span>
                     <span className="rounded-full bg-white px-2 py-0.5 text-[11px] text-slate-800">
                       {item.count}
                     </span>
@@ -428,7 +429,9 @@ export default async function AdminUtmPage({
                           </>
                         ) : null}
                         <td className="px-4 py-3 text-xs text-slate-700">
-                          {row.referralSource || (
+                          {row.referralSource ? (
+                            getReferralSourceLabel(row.referralSource)
+                          ) : (
                             <span className="text-slate-300">—</span>
                           )}
                         </td>

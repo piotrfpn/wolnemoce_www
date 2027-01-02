@@ -1070,6 +1070,19 @@ const es: Dictionary = {
       myRequests: "Mis solicitudes de producción",
       settings: "Ajustes",
     },
+    referralPrompt: {
+      badge: "Encuesta voluntaria",
+      title: "¿Cómo conociste WolneMoce?",
+      description:
+        "Esta pregunta única y voluntaria nos ayuda a mejorar la plataforma. No requiere cookies ni consentimiento de marketing.",
+      placeholder: "Selecciona una fuente",
+      save: "Guardar respuesta",
+      saving: "Guardando...",
+      skip: "Omitir",
+      skipping: "Omitiendo...",
+      errorSelect: "Selecciona una opción de la lista o pulsa Omitir.",
+      errorGeneric: "No se pudo guardar tu elección. Inténtalo de nuevo más tarde.",
+    },
     myInterests: {
       title: "Mis intereses",
       description: "Solicitudes de producción en las que su empresa ha expresado interés.",
